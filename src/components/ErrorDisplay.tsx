@@ -5,66 +5,30 @@ interface ErrorDisplayProps {
   error: string;
   onDismiss?: () => void;
   onRetry?: () => void;
-  type?: "error" | "warning" | "info";
 }
 
 export const ErrorDisplay: React.FC<ErrorDisplayProps> = ({
   error,
   onDismiss,
   onRetry,
-  type = "error",
 }) => {
-  const getErrorStyles = () => {
-    switch (type) {
-      case "warning":
-        return {
-          container: "from-amber-50 to-orange-50 border-amber-200",
-          text: "text-amber-800",
-          icon: "text-amber-600",
-          gradient: "from-amber-500 to-orange-500",
-        };
-      case "info":
-        return {
-          container: "from-blue-50 to-indigo-50 border-blue-200",
-          text: "text-blue-800",
-          icon: "text-blue-600",
-          gradient: "from-blue-500 to-indigo-500",
-        };
-      default:
-        return {
-          container: "from-red-50 to-rose-50 border-red-200",
-          text: "text-red-800",
-          icon: "text-red-600",
-          gradient: "from-red-500 to-rose-500",
-        };
-    }
-  };
-
-  const styles = getErrorStyles();
-
   return (
     <div className="relative group">
-      <div
-        className={`absolute inset-0 bg-gradient-to-r ${styles.gradient} rounded-2xl blur-xl opacity-20 group-hover:opacity-30 transition-opacity`}
-      ></div>
-      <div
-        className={`relative bg-gradient-to-r ${styles.container} border rounded-2xl p-6 shadow-lg`}
-      >
+      <div className="absolute inset-0 bg-gradient-to-r from-red-500 to-rose-500 rounded-2xl blur-xl opacity-20 group-hover:opacity-30 transition-opacity"></div>
+      <div className="relative bg-gradient-to-r from-red-50 to-rose-50 border border-red-200 rounded-2xl p-6 shadow-lg">
         <div className="flex items-start space-x-4">
-          <div
-            className={`flex-shrink-0 w-10 h-10 bg-white/80 rounded-xl flex items-center justify-center ${styles.icon}`}
-          >
+          <div className="flex-shrink-0 w-10 h-10 bg-white/80 rounded-xl flex items-center justify-center text-red-600">
             <AlertTriangle className="h-5 w-5" />
           </div>
 
           <div className="flex-1 min-w-0">
             <div className="flex items-center space-x-2 mb-2">
-              <Shield className={`h-4 w-4 ${styles.icon}`} />
-              <p className={`text-sm font-semibold ${styles.text}`}>
+              <Shield className="h-4 w-4 text-red-600" />
+              <p className="text-sm font-semibold text-red-800">
                 Security Notice
               </p>
             </div>
-            <p className={`text-sm font-medium ${styles.text} break-words`}>
+            <p className="text-sm font-medium text-red-800 break-words">
               {error}
             </p>
           </div>
@@ -73,7 +37,7 @@ export const ErrorDisplay: React.FC<ErrorDisplayProps> = ({
             {onRetry && (
               <button
                 onClick={onRetry}
-                className={`p-2 hover:bg-white/50 rounded-xl transition-colors ${styles.icon} bg-white/30`}
+                className="p-2 hover:bg-white/50 rounded-xl transition-colors text-red-600 bg-white/30"
                 title="Retry"
               >
                 <RefreshCw className="h-4 w-4" />
@@ -83,7 +47,7 @@ export const ErrorDisplay: React.FC<ErrorDisplayProps> = ({
             {onDismiss && (
               <button
                 onClick={onDismiss}
-                className={`p-2 hover:bg-white/50 rounded-xl transition-colors ${styles.icon} bg-white/30`}
+                className="p-2 hover:bg-white/50 rounded-xl transition-colors text-red-600 bg-white/30"
                 title="Dismiss"
               >
                 <X className="h-4 w-4" />

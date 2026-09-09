@@ -12,26 +12,20 @@ import {
 } from "lucide-react";
 import { formatFileSize } from "../utils/fileUtils";
 
+const MAX_FILES = 10;
+
 interface FileSelectorProps {
   onFilesSelected: (files: File[]) => void;
   selectedFiles: File[];
-  maxFiles?: number;
 }
 
 export const FileSelector: React.FC<FileSelectorProps> = ({
   onFilesSelected,
   selectedFiles,
-  maxFiles = 10,
 }) => {
   const [isDragOver, setIsDragOver] = useState(false);
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsDragOver(true);
-  }, []);
-
-  const handleDragEnter = useCallback((e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
     setIsDragOver(true);
@@ -55,20 +49,11 @@ export const FileSelector: React.FC<FileSelectorProps> = ({
     (fileList: FileList | File[]) => {
       const files = Array.from(fileList);
       // No size validation needed for P2P
-
-      const totalFiles = files.length + selectedFiles.length;
-      if (totalFiles > maxFiles) {
-        console.warn(
-          `Cannot add ${files.length} files. Maximum ${maxFiles} files allowed.`,
-        );
-        const allowedCount = maxFiles - selectedFiles.length;
-        const filesToAdd = files.slice(0, allowedCount);
-        onFilesSelected([...selectedFiles, ...filesToAdd]);
-      } else {
-        onFilesSelected([...selectedFiles, ...files]);
-      }
+      onFilesSelected(
+        [...selectedFiles, ...files].slice(0, MAX_FILES),
+      );
     },
-    [maxFiles, selectedFiles, onFilesSelected],
+    [selectedFiles, onFilesSelected],
   );
 
   const handleDrop = useCallback(
@@ -129,7 +114,7 @@ export const FileSelector: React.FC<FileSelectorProps> = ({
             : "border-slate-300 dark:border-white/20 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-blue-50/5 dark:hover:bg-blue-500/10"
         }`}
         onDragOver={handleDragOver}
-        onDragEnter={handleDragEnter}
+        onDragEnter={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
       >
@@ -172,19 +157,22 @@ export const FileSelector: React.FC<FileSelectorProps> = ({
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 min-w-0">
       {/* Selected Files List */}
       <div className="space-y-2 max-h-40 overflow-y-auto custom-scrollbar">
         {selectedFiles.map((file, index) => (
           <div
             key={`${file.name}-${file.size}-${index}`}
-            className="flex items-center justify-between p-3 bg-gradient-to-r from-slate-50 to-slate-100 dark:from-white/5 dark:to-white/5 rounded-xl border border-slate-200 dark:border-white/10 group hover:shadow-md transition-all duration-200"
+            className="flex items-center justify-between gap-3 min-w-0 overflow-hidden p-3 bg-gradient-to-r from-slate-50 to-slate-100 dark:from-white/5 dark:to-white/5 rounded-xl border border-slate-200 dark:border-white/10 group hover:shadow-md transition-all duration-200"
           >
             <div className="flex items-center space-x-3 flex-1 min-w-0">
               <div className="flex-shrink-0">{getFileTypeIcon(file.type)}</div>
 
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-slate-900 dark:text-gray-200 truncate">
+                <p
+                  className="text-sm font-semibold text-slate-900 dark:text-gray-200 truncate"
+                  title={file.name}
+                >
                   {file.name}
                 </p>
                 <p className="text-xs text-slate-500 dark:text-gray-500 font-medium">
@@ -195,7 +183,7 @@ export const FileSelector: React.FC<FileSelectorProps> = ({
 
             <button
               onClick={() => removeFile(index)}
-              className="p-1.5 text-slate-400 dark:text-gray-500 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-lg transition-all duration-200 opacity-0 group-hover:opacity-100"
+              className="flex-shrink-0 p-1.5 text-slate-400 dark:text-gray-500 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-lg transition-all duration-200 opacity-0 group-hover:opacity-100"
             >
               <X className="h-4 w-4" />
             </button>
@@ -204,7 +192,7 @@ export const FileSelector: React.FC<FileSelectorProps> = ({
       </div>
 
       {/* Add More Files */}
-      {selectedFiles.length < maxFiles && (
+      {selectedFiles.length < MAX_FILES && (
         <div
           className={`relative border-2 border-dashed rounded-xl p-3 transition-all duration-300 cursor-pointer group ${
             isDragOver
@@ -212,7 +200,7 @@ export const FileSelector: React.FC<FileSelectorProps> = ({
               : "border-slate-300 dark:border-white/20 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-blue-50/5 dark:hover:bg-blue-500/10"
           }`}
           onDragOver={handleDragOver}
-          onDragEnter={handleDragEnter}
+          onDragEnter={handleDragOver}
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
         >

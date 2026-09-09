@@ -8,11 +8,7 @@ import {
   Shield,
   Zap,
 } from "lucide-react";
-import {
-  formatFileSize,
-  formatTransferSpeed,
-  formatTime,
-} from "../utils/fileUtils";
+import { formatFileSize } from "../utils/fileUtils";
 import type { FileTransfer } from "../types";
 import { ConfirmationModal } from "./ConfirmationModal";
 
@@ -189,13 +185,6 @@ export const TransferProgress: React.FC<TransferProgressProps> = ({
             <span className="text-gray-400 font-medium">
               {formatFileSize(transferredSize)} of {formatFileSize(totalSize)}
             </span>
-            {transfers.some((t) => t.speed) && (
-              <span className="text-gray-400 font-medium">
-                {formatTransferSpeed(
-                  transfers.reduce((sum, t) => sum + (t.speed || 0), 0),
-                )}
-              </span>
-            )}
           </div>
         </div>
 
@@ -204,7 +193,7 @@ export const TransferProgress: React.FC<TransferProgressProps> = ({
           {transfers.map((transfer) => (
             <div
               key={transfer.id}
-              className="flex items-center space-x-4 p-4 bg-white/5 rounded-2xl border border-white/10 hover:shadow-md transition-all duration-200"
+              className="flex items-center space-x-4 min-w-0 overflow-hidden p-4 bg-white/5 rounded-2xl border border-white/10 hover:shadow-md transition-all duration-200"
             >
               <div className="flex-shrink-0">
                 {getStatusIcon(transfer.status)}
@@ -212,7 +201,10 @@ export const TransferProgress: React.FC<TransferProgressProps> = ({
 
               <div className="flex-1 min-w-0 space-y-2">
                 <div className="flex items-center justify-between">
-                  <p className="text-sm font-semibold text-white truncate">
+                  <p
+                    className="text-sm font-semibold text-white truncate"
+                    title={transfer.name}
+                  >
                     {transfer.name}
                   </p>
                   <span className="text-xs text-gray-400 font-medium ml-2 flex-shrink-0">
@@ -239,11 +231,6 @@ export const TransferProgress: React.FC<TransferProgressProps> = ({
                       <span className="text-gray-400 font-medium">
                         {Math.round(transfer.progress * 100)}%
                       </span>
-                      {transfer.remainingTime && (
-                        <span className="text-gray-400">
-                          ~{formatTime(transfer.remainingTime)} left
-                        </span>
-                      )}
                     </div>
                   </>
                 )}
@@ -271,9 +258,8 @@ export const TransferProgress: React.FC<TransferProgressProps> = ({
         </div>
 
         {/* Cancel Button */}
-        {connectionStatus !== "completed" &&
-          connectionStatus !== "converted" && ( // Assuming 'converted' isn't a state, but 'completed' is.
-            <div className="pt-2">
+        {connectionStatus !== "completed" && (
+          <div className="pt-2">
               <button
                 onClick={handleCancelClick}
                 className="w-full py-3 rounded-xl font-medium text-white bg-red-500/10 border border-red-500/20 hover:bg-red-500/20 hover:border-red-500/40 transition-all duration-200 text-sm flex items-center justify-center gap-2 group/cancel"

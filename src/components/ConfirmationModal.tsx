@@ -7,9 +7,9 @@ interface ConfirmationModalProps {
   onConfirm: () => void;
   title: string;
   message: string;
-  confirmLabel?: string;
-  cancelLabel?: string;
-  isDangerous?: boolean;
+  confirmLabel: string;
+  cancelLabel: string;
+  isDangerous: boolean;
 }
 
 export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
@@ -18,16 +18,16 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
   onConfirm,
   title,
   message,
-  confirmLabel = "Confirm",
-  cancelLabel = "Cancel",
-  isDangerous = false,
+  confirmLabel,
+  cancelLabel,
+  isDangerous,
 }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm ">
       <div
-        className="relative w-full max-w-md overflow-hidden bg-zinc-900 border border-white/10 rounded-2xl shadow-2xl animate-in zoom-in-95 duration-200"
+        className="relative w-full max-w-md overflow-hidden bg-zinc-900 border border-white/10 rounded-2xl shadow-2xl "
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

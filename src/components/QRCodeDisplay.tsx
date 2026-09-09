@@ -7,7 +7,7 @@ interface QRCodeDisplayProps {
 
 export const QRCodeDisplay: React.FC<QRCodeDisplayProps> = ({ url }) => {
   return (
-    <div className="flex justify-center animate-in fade-in slide-in-from-top-4 duration-300">
+    <div className="flex justify-center animate-fade-in">
       <div className="p-4 bg-white rounded-2xl shadow-lg">
         <QRCodeSVG
           value={url}

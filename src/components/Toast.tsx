@@ -1,9 +1,9 @@
 import React, { useEffect } from "react";
-import { CheckCircle, X, AlertCircle, Info } from "lucide-react";
+import { CheckCircle, X, AlertCircle } from "lucide-react";
 
 interface ToastProps {
   message: string;
-  type?: "success" | "error" | "warning" | "info";
+  type?: "success" | "error";
   duration?: number;
   onClose: () => void;
 }
@@ -22,43 +22,13 @@ export const Toast: React.FC<ToastProps> = ({
     return () => clearTimeout(timer);
   }, [duration, onClose]);
 
-  const getToastStyles = () => {
-    switch (type) {
-      case "success":
-        return {
-          text: "text-emerald-500",
-          iconComponent: CheckCircle,
-        };
-      case "error":
-        return {
-          text: "text-red-500",
-          iconComponent: AlertCircle,
-        };
-      case "warning":
-        return {
-          text: "text-amber-500",
-          iconComponent: AlertCircle,
-        };
-      case "info":
-        return {
-          text: "text-blue-500",
-          iconComponent: Info,
-        };
-      default:
-        return {
-          text: "text-emerald-500",
-          iconComponent: CheckCircle,
-        };
-    }
-  };
-
-  const styles = getToastStyles();
-  const IconComponent = styles.iconComponent;
+  const isError = type === "error";
+  const IconComponent = isError ? AlertCircle : CheckCircle;
 
   return (
-    <div className="fixed top-20 right-4 z-50 animate-slide-left">
+    <div className="fixed top-20 right-4 z-50 animate-slide-up">
       <div className="bg-black/80 backdrop-blur-md border border-white/10 rounded-lg p-3 shadow-2xl flex items-center space-x-3 min-w-[300px]">
-        <div className={`p-1.5 rounded-md bg-white/5 ${styles.text}`}>
+        <div className={`p-1.5 rounded-md bg-white/5 ${isError ? "text-red-500" : "text-emerald-500"}`}>
           <IconComponent className="h-4 w-4" />
         </div>
         <div className="flex-1">

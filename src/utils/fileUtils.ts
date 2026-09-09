@@ -1,7 +1,3 @@
-/**
- * File utility functions
- */
-
 export function formatFileSize(bytes: number): string {
   if (bytes === 0) return "0 Bytes";
 
@@ -10,26 +6,6 @@ export function formatFileSize(bytes: number): string {
   const i = Math.floor(Math.log(bytes) / Math.log(k));
 
   return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
-}
-
-export function formatTransferSpeed(bytesPerSecond: number): string {
-  return formatFileSize(bytesPerSecond) + "/s";
-}
-
-export function formatTime(seconds: number): string {
-  if (seconds < 60) return Math.round(seconds) + "s";
-
-  const minutes = Math.floor(seconds / 60);
-  const remainingSeconds = Math.round(seconds % 60);
-
-  if (minutes < 60) {
-    return `${minutes}m ${remainingSeconds}s`;
-  }
-
-  const hours = Math.floor(minutes / 60);
-  const remainingMinutes = minutes % 60;
-
-  return `${hours}h ${remainingMinutes}m`;
 }
 
 export function downloadFile(

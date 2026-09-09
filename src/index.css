@@ -45,14 +45,6 @@
   .animate-slide-up {
     animation: slideUp 0.3s ease-out;
   }
-
-  .animate-slide-down {
-    animation: slideDown 0.3s ease-out;
-  }
-
-  .animate-pulse-slow {
-    animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-  }
 }
 
 @keyframes fadeIn {
@@ -77,51 +69,6 @@
   }
 }
 
-@keyframes slideDown {
-  from {
-    opacity: 0;
-    transform: translateY(-20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* Glass morphism effects */
-.glass {
-  background: rgba(0, 0, 0, 0.5);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(10px);
-}
-
-/* Gradient text */
-.gradient-text {
-  background: linear-gradient(135deg, #fff 0%, #aaa 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-/* Responsive utilities */
-@layer utilities {
-  .text-responsive {
-    @apply text-sm sm:text-base;
-  }
-
-  .p-responsive {
-    @apply p-4 sm:p-6 lg:p-8;
-  }
-
-  .m-responsive {
-    @apply m-4 sm:m-6 lg:m-8;
-  }
-
-  .rounded-responsive {
-    @apply rounded-xl sm:rounded-2xl lg:rounded-3xl;
-  }
-}
-
 /* Touch-friendly buttons for mobile */
 @media (max-width: 640px) {
   button {
@@ -133,13 +80,6 @@
   }
 }
 
-/* Improved focus states for accessibility */
-@layer utilities {
-  .focus-ring {
-    @apply focus:outline-none focus:ring-1 focus:ring-white focus:ring-offset-1 focus:ring-offset-black;
-  }
-}
-
 /* Transitions */
 * {
   @apply transition-colors duration-200;
@@ -148,20 +88,6 @@
 /* Custom selection colors */
 ::selection {
   @apply bg-white text-black;
-}
-
-/* Loading spinner */
-@keyframes spin-slow {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.animate-spin-slow {
-  animation: spin-slow 3s linear infinite;
 }
 
 /* Input styles */

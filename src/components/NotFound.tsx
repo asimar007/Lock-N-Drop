@@ -9,7 +9,7 @@ export const NotFound: React.FC = () => {
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#222_1px,transparent_1px),linear-gradient(to_bottom,#222_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-40"></div>
       </div>
 
-      <div className="relative z-10 text-center space-y-8 animate-in fade-in zoom-in duration-500">
+      <div className="relative z-10 text-center space-y-8 animate-fade-in">
         <div className="inline-flex p-6 rounded-full bg-red-500/10 mb-4 animate-pulse">
           <Unplug className="h-16 w-16 text-red-500" />
         </div>

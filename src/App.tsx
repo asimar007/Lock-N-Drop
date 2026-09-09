@@ -27,9 +27,7 @@ function App() {
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
-  const [toastType, setToastType] = useState<
-    "success" | "error" | "warning" | "info"
-  >("success");
+  const [toastType, setToastType] = useState<"success" | "error">("success");
 
   const {
     session,
@@ -131,7 +129,7 @@ function App() {
   const handleSendFiles = () => {
     if (selectedFiles.length === 0) return;
 
-    initializeSession("sender", selectedFiles);
+    initializeSession(selectedFiles);
     setMode("send");
   };
 
@@ -175,7 +173,7 @@ function App() {
   const regenerateCode = () => {
     if (selectedFiles.length > 0) {
       resetSession();
-      initializeSession("sender", selectedFiles);
+      initializeSession(selectedFiles);
     }
   };
 
@@ -300,7 +298,7 @@ function App() {
             </div>
           )}
 
-          <div className="w-full max-w-lg">
+          <div className="w-full max-w-lg min-w-0">
             {/* Global Error Display */}
             {error && (
               <div className="mb-6">
@@ -308,16 +306,15 @@ function App() {
                   error={error}
                   onDismiss={dismissError}
                   onRetry={handleRetryConnection}
-                  type="error"
                 />
               </div>
             )}
 
             {mode === "select" && (
-              <div className="grid gap-6 animate-slide-up">
+              <div className="grid grid-cols-1 gap-6 animate-slide-up min-w-0">
                 {/* Send Card */}
                 <div className="group relative p-1 rounded-2xl transition-all duration-300 hover:bg-gradient-to-br hover:from-blue-500/20 hover:to-purple-500/20">
-                  <div className="relative p-6 rounded-xl border transition-all duration-300 bg-black border-white/10 hover:border-white/20">
+                  <div className="relative min-w-0 overflow-hidden p-6 rounded-xl border transition-all duration-300 bg-black border-white/10 hover:border-white/20">
                     <div className="flex items-start justify-between mb-6">
                       <div>
                         <h2 className="text-2xl font-bold mb-2">Send Files</h2>
@@ -348,7 +345,7 @@ function App() {
 
                 {/* Receive Card */}
                 <div className="group relative p-1 rounded-2xl transition-all duration-300 hover:bg-gradient-to-br hover:from-emerald-500/20 hover:to-teal-500/20">
-                  <div className="relative p-6 rounded-xl border transition-all duration-300 bg-black border-white/10 hover:border-white/20">
+                  <div className="relative min-w-0 overflow-hidden p-6 rounded-xl border transition-all duration-300 bg-black border-white/10 hover:border-white/20">
                     <div className="flex items-start justify-between mb-6">
                       <div>
                         <h2 className="text-2xl font-bold mb-2">
@@ -390,10 +387,7 @@ function App() {
                   {connectionStatus !== "connected" &&
                     connectionStatus !== "transferring" && (
                       <>
-                        <SessionCodeDisplay
-                          code={session.code}
-                          expiresAt={Date.now() + 10 * 60 * 1000} // 10 minutes
-                        />
+                        <SessionCodeDisplay code={session.code} />
 
                         {session.status === "waiting" && (
                           <div className="mt-6 flex items-center justify-center gap-2 text-sm text-amber-500">

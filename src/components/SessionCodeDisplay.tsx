@@ -1,36 +1,15 @@
-import React, { useState, useEffect } from "react";
-import { Copy, Clock, Shield } from "lucide-react";
+import React, { useState } from "react";
+import { Copy, Shield } from "lucide-react";
 import { QRCodeDisplay } from "./QRCodeDisplay";
 
 interface SessionCodeDisplayProps {
   code: string;
-  expiresAt: number;
 }
 
 export const SessionCodeDisplay: React.FC<SessionCodeDisplayProps> = ({
   code,
-  expiresAt,
 }) => {
   const [copied, setCopied] = useState(false);
-  const [timeLeft, setTimeLeft] = useState(0);
-
-  useEffect(() => {
-    const updateTimeLeft = () => {
-      const remaining = Math.max(0, expiresAt - Date.now());
-      setTimeLeft(remaining);
-    };
-
-    updateTimeLeft();
-    const interval = setInterval(updateTimeLeft, 1000);
-
-    return () => clearInterval(interval);
-  }, [expiresAt]);
-
-  const formatTimeLeft = (ms: number) => {
-    const minutes = Math.floor(ms / 60000);
-    const seconds = Math.floor((ms % 60000) / 1000);
-    return `${minutes}:${seconds.toString().padStart(2, "0")}`;
-  };
 
   const copyToClipboard = async () => {
     try {
@@ -43,8 +22,6 @@ export const SessionCodeDisplay: React.FC<SessionCodeDisplayProps> = ({
   };
 
   const [linkCopied, setLinkCopied] = useState(false);
-
-  // ... (copyToClipboard existing logic)
 
   const shareLink = async () => {
     const url = `${window.location.origin}/?code=${code}`;
@@ -75,10 +52,7 @@ export const SessionCodeDisplay: React.FC<SessionCodeDisplayProps> = ({
     }
   };
 
-  // const [showQr, setShowQr] = useState(true); // Removed as QR is always visible
   const sessionUrl = `${window.location.origin}/?code=${code}`;
-
-  const isExpiringSoon = timeLeft < 60000; // Less than 1 minute
 
   return (
     <div className="relative group">
@@ -164,20 +138,6 @@ export const SessionCodeDisplay: React.FC<SessionCodeDisplayProps> = ({
               </svg>
               <span className="hidden sm:inline">Share</span>
             </button>
-          </div>
-
-          {/* Timer */}
-          <div
-            className={`flex items-center justify-center space-x-2 text-sm px-4 py-2 rounded-full ${
-              isExpiringSoon
-                ? "bg-gradient-to-r from-orange-100 to-red-100 dark:from-orange-900/30 dark:to-red-900/30 text-orange-700 dark:text-orange-400"
-                : "bg-gradient-to-r from-slate-100 to-slate-200 dark:from-white/5 dark:to-white/10 text-slate-600 dark:text-gray-400"
-            }`}
-          >
-            <Clock className="h-4 w-4" />
-            <span className="font-medium">
-              Expires in {formatTimeLeft(timeLeft)}
-            </span>
           </div>
         </div>
       </div>

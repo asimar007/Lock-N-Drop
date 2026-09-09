@@ -3,6 +3,12 @@ import { FileTransferService } from "../services/FileTransferService";
 import { downloadFile } from "../utils/fileUtils";
 import type { FileTransfer, TransferSession } from "../types";
 
+const STATE_ERRORS: Record<string, string> = {
+  failed: "Connection failed. Please try again.",
+  reconnecting: "Connection interrupted. Trying to resume transfer...",
+  disconnected: "Connection lost. Trying to reconnect...",
+};
+
 export const useFileTransfer = () => {
   const [session, setSession] = useState<TransferSession | null>(null);
   const [connectionStatus, setConnectionStatus] =
@@ -10,40 +16,23 @@ export const useFileTransfer = () => {
   const [error, setError] = useState<string>("");
 
   const fileTransferService = useRef<FileTransferService | null>(null);
-  const selectedFilesRef = useRef<File[]>([]);
   const onTransferCompleteRef = useRef<(() => void) | null>(null);
 
-  const initializeSession = useCallback(
-    async (role: "sender" | "receiver", files?: File[]) => {
-      try {
-        fileTransferService.current = new FileTransferService();
-
-        // Setup handlers
-        fileTransferService.current.setConnectionStateHandler((state) => {
+  const createService = useCallback(
+    () =>
+      new FileTransferService({
+        onConnectionStateChange: (state) => {
           console.log("Connection state:", state);
           setConnectionStatus(state);
+          setError(STATE_ERRORS[state] ?? "");
+        },
 
-          if (state === "failed") {
-            setError("Connection failed. Please try again.");
-          } else if (state === "reconnecting") {
-            setError("Connection interrupted. Trying to resume transfer...");
-          } else if (state === "disconnected") {
-            setError("Connection lost. Trying to reconnect...");
-          } else if (state === "connected") {
-            setError("");
-          } else if (state === "transferring") {
-            setError("");
-          } else if (state === "completed") {
-            setError("");
-          }
-        });
-
-        fileTransferService.current.setProgressHandler((fileId, progress) => {
+        onProgress: (fileId, progress) => {
           setSession((prev) => {
             if (!prev) return prev;
 
             const updatedFiles = prev.files.map((file) =>
-              file.id === fileId || file.name === fileId
+              file.id === fileId
                 ? {
                     ...file,
                     progress,
@@ -57,9 +46,34 @@ export const useFileTransfer = () => {
 
             return { ...prev, files: updatedFiles };
           });
-        });
+        },
 
-        fileTransferService.current.setFileReceivedHandler((file) => {
+        onFileStarted: (file) => {
+          console.log("File started:", file.name);
+          setSession((prev) => {
+            if (!prev) return prev;
+
+            // Check if file already exists to avoid duplicates
+            if (prev.files.some((f) => f.id === file.fileId)) return prev;
+
+            const fileTransfer: FileTransfer = {
+              id: file.fileId,
+              name: file.name,
+              size: file.size,
+              type: file.type,
+              progress: 0,
+              status: "transferring",
+            };
+
+            return {
+              ...prev,
+              files: [...prev.files, fileTransfer],
+              status: "transferring",
+            };
+          });
+        },
+
+        onFileReceived: (file) => {
           console.log("File received:", file.name);
 
           // Auto-download received file
@@ -68,75 +82,62 @@ export const useFileTransfer = () => {
           setSession((prev) => {
             if (!prev) return prev;
 
-            const fileTransfer: FileTransfer = {
-              id: crypto.randomUUID(),
-              name: file.name,
-              size: file.data.byteLength,
-              type: file.type,
-              progress: 1,
-              status: "completed",
-            };
+            const updatedFiles = prev.files.map((f) =>
+              f.name === file.name
+                ? { ...f, progress: 1, status: "completed" as const }
+                : f,
+            );
 
-            return {
-              ...prev,
-              files: [...prev.files, fileTransfer],
-              status: "completed",
-            };
+            return { ...prev, files: updatedFiles, status: "completed" };
           });
+        },
 
-          if (onTransferCompleteRef.current) {
-            setTimeout(() => {
-              onTransferCompleteRef.current?.();
-            }, 1000);
-          }
-        });
+        // Handle "Session Complete" signal from Sender
+        onSessionComplete: () => {
+          console.log("Session complete signal received");
+          setSession((prev) =>
+            prev ? { ...prev, status: "completed" } : prev,
+          );
+          onTransferCompleteRef.current?.();
+        },
 
-        fileTransferService.current.setSessionCancelledHandler(() => {
+        onSessionCancelled: () => {
           console.log("Session cancelled by peer");
           setError("Peer cancelled the transfer.");
           setConnectionStatus("disconnected");
           setSession(null);
-        });
+        },
+      }),
+    [],
+  );
 
-        let code: string;
+  const initializeSession = useCallback(
+    async (files: File[]) => {
+      try {
+        fileTransferService.current = createService();
+        const code = await fileTransferService.current.createSession();
 
-        if (role === "sender") {
-          code = await fileTransferService.current.createSession();
-        } else {
-          code = ""; // Will be set when joining
-        }
-
-        const newSession: TransferSession = {
-          id: crypto.randomUUID(),
+        setSession({
           code,
-          role,
+          role: "sender",
           status: "waiting",
-          files:
-            files?.map((file, index) => ({
-              id: `${file.name}-${index}`,
-              name: file.name,
-              size: file.size,
-              type: file.type,
-              progress: 0,
-              status: "pending",
-            })) || [],
-        };
-
-        if (files) {
-          selectedFilesRef.current = files;
-        }
-
-        setSession(newSession);
+          files: files.map((file, index) => ({
+            id: `${file.name}-${index}`,
+            name: file.name,
+            size: file.size,
+            type: file.type,
+            progress: 0,
+            status: "pending",
+          })),
+        });
         setError("");
-
-        return newSession;
       } catch (error) {
         console.error("Failed to initialize session:", error);
         setError("Failed to create session. Please try again.");
         throw error;
       }
     },
-    [],
+    [createService],
   );
 
   const startTransfer = useCallback(
@@ -150,8 +151,6 @@ export const useFileTransfer = () => {
         setError("");
 
         for (let i = 0; i < files.length; i++) {
-          const file = files[i];
-
           // Update file status to transferring
           setSession((prev) => {
             if (!prev) return prev;
@@ -163,7 +162,7 @@ export const useFileTransfer = () => {
             return { ...prev, files: updatedFiles };
           });
 
-          await fileTransferService.current.sendFile(file, (progress) => {
+          await fileTransferService.current.sendFile(files[i], (progress) => {
             setSession((prev) => {
               if (!prev) return prev;
 
@@ -187,15 +186,10 @@ export const useFileTransfer = () => {
 
         setSession((prev) => (prev ? { ...prev, status: "completed" } : prev));
 
-        // 3. Send "Session Complete" signal
+        // Signal the receiver that every file is through
         await fileTransferService.current.sendSessionComplete();
 
-        setSession((prev) => (prev ? { ...prev, status: "completed" } : prev));
-
-        // Trigger completion for sender
-        if (onTransferCompleteRef.current) {
-          onTransferCompleteRef.current?.();
-        }
+        onTransferCompleteRef.current?.();
       } catch (error) {
         console.error("Transfer failed:", error);
         setError("Transfer failed. Please try again.");
@@ -205,165 +199,57 @@ export const useFileTransfer = () => {
     [session],
   );
 
-  const connectToSession = useCallback(async (code: string) => {
-    setError("");
-    setConnectionStatus("connecting");
+  const connectToSession = useCallback(
+    async (code: string) => {
+      setError("");
+      setConnectionStatus("connecting");
 
-    try {
-      if (!fileTransferService.current) {
-        fileTransferService.current = new FileTransferService();
+      try {
+        if (!fileTransferService.current) {
+          fileTransferService.current = createService();
+        }
 
-        fileTransferService.current.setConnectionStateHandler((state) => {
-          setConnectionStatus(state);
-          if (state === "failed") {
-            setError("Connection failed. Please try again.");
-          } else if (state === "reconnecting") {
-            setError("Connection interrupted. Trying to resume transfer...");
-          } else if (state === "disconnected") {
-            setError("Connection lost. Trying to reconnect...");
-          } else if (state === "connected") {
-            setError("");
-          } else if (state === "transferring") {
-            setError("");
-          } else if (state === "completed") {
-            setError("");
-          }
-        });
+        const success = await fileTransferService.current.joinSession(code);
 
-        fileTransferService.current.setFileStartedHandler((file) => {
-          console.log("File started:", file.name);
-          setSession((prev) => {
-            if (!prev) return prev;
-
-            // Check if file already exists to avoid duplicates
-            if (prev.files.some((f) => f.id === file.fileId)) return prev;
-
-            const fileTransfer: FileTransfer = {
-              id: file.fileId,
-              name: file.name,
-              size: file.size,
-              type: file.type,
-              progress: 0,
-              status: "transferring",
-            };
-
-            return {
-              ...prev,
-              files: [...prev.files, fileTransfer],
-              status: "transferring",
-            };
-          });
-        });
-
-        fileTransferService.current.setFileReceivedHandler((file) => {
-          console.log("File received:", file.name);
-          downloadFile(file.data, file.name, file.type);
-          setSession((prev) => {
-            if (!prev) return prev;
-
-            // Update existing file to completed
-            const updatedFiles = prev.files.map((f) => {
-              if (f.name === file.name) {
-                return { ...f, progress: 1, status: "completed" as const };
-              }
-              return f;
-            });
-
-            return {
-              ...prev,
-              files: updatedFiles,
-              status: "completed",
-            };
-          });
-        });
-
-        // Handle "Session Complete" signal from Sender
-        fileTransferService.current.setSessionCompleteHandler(() => {
-          console.log("Session complete signal received");
-          setSession((prev) =>
-            prev ? { ...prev, status: "completed" } : prev,
-          );
-
-          if (onTransferCompleteRef.current) {
-            onTransferCompleteRef.current?.();
-          }
-        });
-
-        fileTransferService.current.setSessionCancelledHandler(() => {
-          console.log("Session cancelled by peer");
-          setError("Peer cancelled the transfer.");
+        if (!success) {
+          setError("Invalid or expired code. Please check and try again.");
           setConnectionStatus("disconnected");
-          setSession(null);
-        });
+          return;
+        }
 
-        fileTransferService.current.setProgressHandler((fileId, progress) => {
-          // ... same progress handler ...
-          setSession((prev) => {
-            if (!prev) return prev;
-            const updatedFiles = prev.files.map((file) =>
-              file.id === fileId
-                ? {
-                    ...file,
-                    progress,
-                    status:
-                      progress === 1
-                        ? ("completed" as const)
-                        : ("transferring" as const),
-                  }
-                : file,
-            );
-            return { ...prev, files: updatedFiles };
-          });
-        });
-      }
-
-      const success = await fileTransferService.current.joinSession(code);
-
-      if (!success) {
-        setError("Invalid or expired code. Please check and try again.");
+        setSession({ code, role: "receiver", status: "waiting", files: [] });
+      } catch (error) {
+        console.error("Connection failed:", error);
+        setError("Failed to connect. Please check the code and try again.");
         setConnectionStatus("disconnected");
-        return;
       }
+    },
+    [createService],
+  );
 
-      const newSession: TransferSession = {
-        id: crypto.randomUUID(),
-        code,
-        role: "receiver",
-        status: "waiting",
-        files: [],
-      };
-
-      setSession(newSession);
-    } catch (error) {
-      console.error("Connection failed:", error);
-      setError("Failed to connect. Please check the code and try again.");
+  const endSession = useCallback(
+    async (stop: (service: FileTransferService) => Promise<void>) => {
+      if (fileTransferService.current) {
+        await stop(fileTransferService.current);
+        fileTransferService.current = null;
+      }
+      onTransferCompleteRef.current = null;
+      setSession(null);
       setConnectionStatus("disconnected");
-    }
-  }, []);
+      setError("");
+    },
+    [],
+  );
 
-  const resetSession = useCallback(async () => {
-    if (fileTransferService.current) {
-      await fileTransferService.current.close();
-      fileTransferService.current = null;
-    }
-    selectedFilesRef.current = [];
-    onTransferCompleteRef.current = null;
-    setSession(null);
-    setConnectionStatus("disconnected");
-    setError("");
-  }, []);
+  const resetSession = useCallback(
+    () => endSession((service) => service.close()),
+    [endSession],
+  );
 
-  const cancelSession = useCallback(async () => {
-    if (fileTransferService.current) {
-      await fileTransferService.current.cancelSession();
-      fileTransferService.current = null;
-    }
-    selectedFilesRef.current = [];
-    onTransferCompleteRef.current = null;
-    setSession(null);
-    setConnectionStatus("disconnected");
-    setError("");
-  }, []);
+  const cancelSession = useCallback(
+    () => endSession((service) => service.cancelSession()),
+    [endSession],
+  );
 
   const setOnTransferComplete = useCallback((callback: () => void) => {
     onTransferCompleteRef.current = callback;
