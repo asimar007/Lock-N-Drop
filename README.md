@@ -2,7 +2,7 @@
 
 ![LocknDrop Logo](https://img.shields.io/badge/🔒-LocknDrop-blue?style=for-the-badge&labelColor=1e293b&color=3b82f6)
 
-**Serverless P2P File Transfer • Unlimited Speed • No File Size Limits**
+**Serverless P2P File Transfer • Direct Device-to-Device • No Server Storage**
 
 [![Live Demo](https://img.shields.io/badge/🌐-Live%20Demo-success?style=for-the-badge)](https://www.lockndrop.asimsk.site)
 [![Security](https://img.shields.io/badge/🛡️-WebRTC%20Encryption-red?style=for-the-badge)](https://webrtc-security.github.io/)
@@ -20,12 +20,11 @@ LocknDrop is a **secure, serverless peer-to-peer file transfer application**. Un
 
 - 🔐 **Secure WebRTC Encryption** - All data is encrypted in transit using DTLS-SRTP.
 - 🚫 **Zero Server Storage** - Files are never uploaded to any server.
-- ⚡ **Unlimited Speed** - Direct device-to-device transfer. "Firehose" pipelining saturates your bandwidth.
-- ♾️ **No File Size Limits** - Transfer gigabytes or terabytes. RAM-efficient streaming.
-- 🧬 **Binary Protocol** - Custom raw binary framing for maximum efficiency (No Base64 overhead).
+- ⚡ **Direct P2P Transfer** - Chunked, windowed delivery straight from sender to receiver, with automatic reconnect and resume if the connection drops mid-transfer.
+- 🧬 **Binary Protocol** - Custom raw binary framing for chunk transfer (No Base64 overhead).
 - 📱 **Cross-Platform** - Works on any device with a modern web browser.
-- 🌙 **Dark Mode Support** - Beautiful interface with light/dark themes.
-- 📊 **Real-time Progress** - Smooth 20fps progress indicators.
+- 🌙 **Dark Mode** - Dark-themed interface throughout.
+- 📊 **Real-time Progress** - Per-file and overall progress with a cancel-transfer confirmation.
 
 ---
 
@@ -38,9 +37,9 @@ Visit **[www.lockndrop.asimsk.site](https://www.lockndrop.asimsk.site)** to star
 ### 📤 Sending Files
 
 1. Click **"Send Files"**.
-2. Select your files (Unlimited size).
-3. Share the generated 6-character code or Magic Link.
-4. Files are automatically streamed P2P.
+2. Select your files (up to 10 at a time).
+3. Share the generated 4-character code, QR code, or Magic Link.
+4. The transfer starts automatically once the receiver connects.
 
 ### 📥 Receiving Files
 
@@ -103,9 +102,10 @@ A -- 🔒 Encrypted Direct Stream (WebRTC) --> C
 ### Privacy Guarantees
 
 - ✅ **No Cloud Storage** - We physically cannot see your files.
-- ✅ **No File Size Limits** - Since we don't store them, you can send anything.
 - ✅ **Direct Transfer** - Data goes straight from Device A to Device B.
 - ✅ **Ephemeral Sessions** - Connection closes immediately after transfer.
+
+> **Note:** The receiver currently buffers each file in browser memory before saving it, so practical size is bounded by the device's available RAM rather than by any limit we impose.
 
 ---
 
