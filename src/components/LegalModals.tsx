@@ -1,6 +1,9 @@
 import React from "react";
 import { X, Shield, FileText } from "lucide-react";
 
+// Change this only when the text below changes
+const LAST_UPDATED = "December 24, 2026";
+
 interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -47,7 +50,7 @@ export const PrivacyPolicy: React.FC<{
 }> = (props) => (
   <Modal {...props} title="Privacy Policy">
     <p>
-      <strong>Last Updated: {new Date().toLocaleDateString()}</strong>
+      <strong>Last Updated: {LAST_UPDATED}</strong>
     </p>
 
     <h3 className="text-white font-semibold text-base mt-4">1. Introduction</h3>
@@ -80,16 +83,12 @@ export const PrivacyPolicy: React.FC<{
         <strong>Technical Logs:</strong> IP addresses and timestamps for
         security monitoring and abuse prevention.
       </li>
-      <li>
-        <strong>Analytics:</strong> Anonymous usage data (via Google Analytics)
-        to improve our service. You can opt-out via browser settings.
-      </li>
     </ul>
 
     <h3 className="text-white font-semibold text-base mt-4">4. Cookies</h3>
     <p>
-      We use essential cookies for service operation and analytics cookies to
-      understand usage patterns.
+      We do not use cookies or analytics. While you share files, the app keeps
+      your sharing code in this browser tab's session storage.
     </p>
   </Modal>
 );
@@ -100,7 +99,7 @@ export const TermsOfService: React.FC<{
 }> = (props) => (
   <Modal {...props} title="Terms of Service">
     <p>
-      <strong>Last Updated: {new Date().toLocaleDateString()}</strong>
+      <strong>Last Updated: {LAST_UPDATED}</strong>
     </p>
 
     <h3 className="text-white font-semibold text-base mt-4">

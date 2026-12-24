@@ -1,5 +1,5 @@
 Contact: asimsk777@gmail.com
-Expires: 2025-12-31T23:59:59.000Z
+Expires: 2027-12-01T00:00:00.000Z
 Encryption: https://keys.openpgp.org/search?q=security@lockndrop.asimx.site
 Preferred-Languages: en
 Canonical: https://lockndrop.asimx.site/.well-known/security.txt
