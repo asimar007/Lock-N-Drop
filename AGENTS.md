@@ -78,7 +78,7 @@ Where new code goes:
 - The transfer format or peer IDs in `FileTransferService.ts`: message types, the chunk layout (4-byte little-endian metadata length, JSON metadata, bytes), the `LND-` prefix and the 4-character code. Tabs on an older version must still work with a newer one.
 - Custom STUN/TURN servers. Support was added in `fbf0da1` and reverted in `0a1331e`.
 - Legal text in `src/components/LegalModals.tsx`, and security claims in the UI or README. Update `LAST_UPDATED` when the legal text changes.
-- Hosting and domain. The live site is https://lockndrop.asimx.site (no `www`) on Vercel, which ignores `public/.htaccess`. The URL is repeated in `index.html`, `package.json`, `README.md` and `public/`; change all of them together.
+- Hosting and domain. The live site is https://lockndrop.asimx.site (no `www`) on Vercel. The URL is repeated in `index.html`, `package.json`, `README.md` and `public/`; change all of them together.
 
 Never edit `bun.lock`, `dist/` or `node_modules/` by hand.
 
@@ -87,7 +87,7 @@ Never edit `bun.lock`, `dist/` or `node_modules/` by hand.
 Do not copy these patterns, and do not fix them as a side effect of other work.
 
 - Session codes are short and come from `Math.random`, so they can be guessed.
-- `public/.htaccess` has no effect on Vercel, so its security headers are not sent and unknown paths show Vercel's own 404 page.
+- There is no `vercel.json`, so no security headers such as `X-Frame-Options` are sent, and unknown paths show Vercel's own 404 page instead of `NotFound`.
 - If the receiver's browser disappears without closing the connection, the sender can stay on "Sending Files" for a long time.
 
 ## Keep this file current
