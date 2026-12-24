@@ -1,16 +1,7 @@
-import React, { useCallback, useState } from "react";
-import {
-  Upload,
-  X,
-  File,
-  Image,
-  Video,
-  Music,
-  FileText,
-  Archive,
-  Folder,
-} from "lucide-react";
+import React, { useState } from "react";
+import { ArrowRight, Plus, X } from "lucide-react";
 import { formatFileSize } from "../utils/fileUtils";
+import { FileTypeIcon } from "./FileTypeIcon";
 
 const MAX_FILES = 10;
 
@@ -18,212 +9,104 @@ interface FileSelectorProps {
   onFilesSelected: (files: File[]) => void;
   onLimitExceeded: (limit: number, skipped: number) => void;
   selectedFiles: File[];
+  onSend: () => void;
 }
 
 export const FileSelector: React.FC<FileSelectorProps> = ({
   onFilesSelected,
   onLimitExceeded,
   selectedFiles,
+  onSend,
 }) => {
   const [isDragOver, setIsDragOver] = useState(false);
+  const count = selectedFiles.length;
 
-  const handleDragOver = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsDragOver(true);
-  }, []);
-
-  const handleDragLeave = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-
-    // Only set isDragOver to false if we're leaving the drop zone entirely
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = e.clientX;
-    const y = e.clientY;
-
-    if (x < rect.left || x >= rect.right || y < rect.top || y >= rect.bottom) {
-      setIsDragOver(false);
+  const addFiles = (files: FileList) => {
+    const all = [...selectedFiles, ...Array.from(files)];
+    onFilesSelected(all.slice(0, MAX_FILES));
+    if (all.length > MAX_FILES) {
+      onLimitExceeded(MAX_FILES, all.length - MAX_FILES);
     }
-  }, []);
-
-  const processFiles = useCallback(
-    (fileList: FileList | File[]) => {
-      // No size validation needed for P2P
-      const files = [...selectedFiles, ...Array.from(fileList)];
-      onFilesSelected(files.slice(0, MAX_FILES));
-      if (files.length > MAX_FILES) {
-        onLimitExceeded(MAX_FILES, files.length - MAX_FILES);
-      }
-    },
-    [selectedFiles, onFilesSelected, onLimitExceeded],
-  );
-
-  const handleDrop = useCallback(
-    (e: React.DragEvent) => {
-      e.preventDefault();
-      e.stopPropagation();
-      setIsDragOver(false);
-
-      const files = e.dataTransfer.files;
-      if (files && files.length > 0) {
-        processFiles(files);
-      }
-    },
-    [processFiles],
-  );
-
-  const handleFileSelect = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      const files = e.target.files;
-      if (files && files.length > 0) {
-        processFiles(files);
-      }
-
-      // Reset input value to allow selecting the same file again
-      e.target.value = "";
-    },
-    [processFiles],
-  );
-
-  const removeFile = useCallback(
-    (index: number) => {
-      const newFiles = selectedFiles.filter((_, i) => i !== index);
-      onFilesSelected(newFiles);
-    },
-    [selectedFiles, onFilesSelected],
-  );
-
-  const getFileTypeIcon = (mimeType: string) => {
-    if (mimeType.startsWith("image/"))
-      return <Image className="h-5 w-5 text-purple-500" />;
-    if (mimeType.startsWith("video/"))
-      return <Video className="h-5 w-5 text-red-500" />;
-    if (mimeType.startsWith("audio/"))
-      return <Music className="h-5 w-5 text-green-500" />;
-    if (mimeType.includes("pdf") || mimeType.includes("document"))
-      return <FileText className="h-5 w-5 text-blue-500" />;
-    if (mimeType.includes("zip") || mimeType.includes("archive"))
-      return <Archive className="h-5 w-5 text-orange-500" />;
-    return <File className="h-5 w-5 text-slate-500" />;
   };
 
-  if (selectedFiles.length === 0) {
-    return (
-      <div
-        className={`relative border-2 border-dashed rounded-xl p-5 transition-all duration-300 cursor-pointer group ${
-          isDragOver
-            ? "border-blue-400 bg-blue-50/10 scale-[1.02] shadow-lg"
-            : "border-slate-300 dark:border-white/20 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-blue-50/5 dark:hover:bg-blue-500/10"
-        }`}
-        onDragOver={handleDragOver}
-        onDragEnter={handleDragOver}
-        onDragLeave={handleDragLeave}
-        onDrop={handleDrop}
-      >
-        <input
-          type="file"
-          multiple
-          onChange={handleFileSelect}
-          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
-          accept="*/*"
-        />
-
-        <div className="text-center space-y-2 pointer-events-none">
-          <div
-            className={`w-12 h-12 mx-auto rounded-xl flex items-center justify-center transition-all duration-300 ${
-              isDragOver
-                ? "bg-blue-100 dark:bg-blue-500/20 scale-110"
-                : "bg-slate-100 dark:bg-white/10 group-hover:bg-blue-100 dark:group-hover:bg-blue-500/20 group-hover:scale-105"
-            }`}
-          >
-            <Upload
-              className={`h-6 w-6 transition-colors duration-300 ${
-                isDragOver
-                  ? "text-blue-600 dark:text-blue-400"
-                  : "text-slate-500 dark:text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400"
-              }`}
-            />
-          </div>
-
-          <div>
-            <p className="text-sm font-semibold text-slate-700 dark:text-gray-300 mb-0.5">
-              {isDragOver ? "Drop contents" : "Drop files or click"}
-            </p>
-            <p className="text-xs text-slate-500 dark:text-gray-500">
-              No size limit • Auto-Chunking
-            </p>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const picker = (
+    <input
+      type="file"
+      multiple
+      aria-label={count ? "Add more files" : "Browse files"}
+      className="absolute inset-0 size-full opacity-0"
+      onChange={(event) => {
+        if (event.target.files?.length) addFiles(event.target.files);
+        event.target.value = "";
+      }}
+    />
+  );
 
   return (
-    <div className="space-y-3 min-w-0">
-      {/* Selected Files List */}
-      <div className="space-y-2 max-h-40 overflow-y-auto custom-scrollbar">
-        {selectedFiles.map((file, index) => (
-          <div
-            key={`${file.name}-${file.size}-${index}`}
-            className="flex items-center justify-between gap-3 min-w-0 overflow-hidden p-3 bg-linear-to-r from-slate-50 to-slate-100 dark:from-white/5 dark:to-white/5 rounded-xl border border-slate-200 dark:border-white/10 group hover:shadow-md transition-all duration-200"
-          >
-            <div className="flex items-center space-x-3 flex-1 min-w-0">
-              <div className="shrink-0">{getFileTypeIcon(file.type)}</div>
-
-              <div className="flex-1 min-w-0">
-                <p
-                  className="text-sm font-semibold text-slate-900 dark:text-gray-200 truncate"
-                  title={file.name}
+    <div
+      onDragOver={(event) => {
+        event.preventDefault();
+        setIsDragOver(true);
+      }}
+      onDragLeave={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          setIsDragOver(false);
+        }
+      }}
+      onDrop={(event) => {
+        event.preventDefault();
+        setIsDragOver(false);
+        if (event.dataTransfer.files.length) addFiles(event.dataTransfer.files);
+      }}
+      className={count ? "enter" : ""}
+    >
+      {count ? (
+        <>
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <h2 className="font-semibold">
+              {count} {count === 1 ? "file" : "files"}
+              <span className="ml-2 text-sm font-normal text-muted">
+                {formatFileSize(selectedFiles.reduce((sum, file) => sum + file.size, 0))}
+              </span>
+            </h2>
+            {count < MAX_FILES && (
+              <label className="relative flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-medium text-accent hover:bg-white/5 focus-within:ring-2">
+                <Plus size={17} /> Add files {picker}
+              </label>
+            )}
+          </div>
+          <ul className={`max-h-60 divide-y divide-white/8 overflow-y-auto rounded-xl border border-white/10 ${isDragOver ? "bg-accent/15" : "bg-white/3"}`}>
+            {selectedFiles.map((file, index) => (
+              <li className="flex items-center gap-3 p-2 pl-4" key={index}>
+                <FileTypeIcon type={file.type} />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium" title={file.name}>{file.name}</p>
+                  <p className="text-xs text-muted">{formatFileSize(file.size)}</p>
+                </div>
+                <button
+                  aria-label={`Remove ${file.name}`}
+                  className="icon-button"
+                  onClick={() => onFilesSelected(selectedFiles.filter((_, i) => i !== index))}
                 >
-                  {file.name}
-                </p>
-                <p className="text-xs text-slate-500 dark:text-gray-500 font-medium">
-                  {formatFileSize(file.size)}
-                </p>
-              </div>
-            </div>
-
-            <button
-              onClick={() => removeFile(index)}
-              className="shrink-0 p-1.5 text-slate-400 dark:text-gray-500 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-lg transition-all duration-200 opacity-0 group-hover:opacity-100"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-        ))}
-      </div>
-
-      {/* Add More Files */}
-      {selectedFiles.length < MAX_FILES && (
-        <div
-          className={`relative border-2 border-dashed rounded-xl p-3 transition-all duration-300 cursor-pointer group ${
-            isDragOver
-              ? "border-blue-400 bg-blue-50/10 scale-[1.02]"
-              : "border-slate-300 dark:border-white/20 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-blue-50/5 dark:hover:bg-blue-500/10"
-          }`}
-          onDragOver={handleDragOver}
-          onDragEnter={handleDragOver}
-          onDragLeave={handleDragLeave}
-          onDrop={handleDrop}
-        >
-          <input
-            type="file"
-            multiple
-            onChange={handleFileSelect}
-            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
-            accept="*/*"
-          />
-
-          <div className="text-center pointer-events-none">
-            <div className="flex items-center justify-center space-x-2">
-              <Folder className="h-4 w-4 text-slate-500 dark:text-gray-500 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors" />
-              <p className="text-xs font-medium text-slate-600 dark:text-gray-400 group-hover:text-blue-700 dark:group-hover:text-blue-300 transition-colors">
-                {isDragOver ? "Drop more" : "Add more files"}
-              </p>
-            </div>
-          </div>
-        </div>
+                  <X size={18} />
+                </button>
+              </li>
+            ))}
+          </ul>
+          <button className="primary mt-5 w-full" onClick={onSend}>
+            Generate sharing code <ArrowRight size={18} />
+          </button>
+        </>
+      ) : (
+        <label className={`group relative flex min-h-70 flex-col items-center justify-center rounded-2xl border-2 border-dashed px-3 py-6 text-center transition-colors focus-within:ring-2 focus-within:ring-accent sm:min-h-78 compact:min-h-64 compact:py-4 ${isDragOver ? "border-accent bg-accent/15" : "border-[#514874] bg-[#201e38]/60 hover:border-accent/80 hover:bg-accent/8"}`}>
+          <img src="/folder.svg" width="120" height="90" className="pixel-art mb-3 transition-transform group-hover:-translate-y-1" alt="" />
+          <h2 className="heading">{isDragOver ? "Release to add files" : "Drop files here"}</h2>
+          <p className="mt-1.5 text-sm text-muted">Up to {MAX_FILES} files at a time</p>
+          <span className="primary mt-6 min-w-43 group-hover:bg-[#cdbdff]">
+            <Plus size={19} /> Browse files
+          </span>
+          {picker}
+        </label>
       )}
     </div>
   );

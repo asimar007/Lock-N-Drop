@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { CheckCircle, X, AlertCircle } from "lucide-react";
+import { CircleCheck, CircleAlert, X } from "lucide-react";
 
 interface ToastProps {
   message: string;
@@ -15,32 +15,21 @@ export const Toast: React.FC<ToastProps> = ({
   onClose,
 }) => {
   useEffect(() => {
-    const timer = setTimeout(() => {
-      onClose();
-    }, duration);
-
+    const timer = setTimeout(onClose, duration);
     return () => clearTimeout(timer);
-  }, [duration, onClose]);
-
-  const isError = type === "error";
-  const IconComponent = isError ? AlertCircle : CheckCircle;
+  }, [duration, onClose, message]);
 
   return (
-    <div className="fixed top-20 right-4 z-50 animate-slide-up">
-      <div className="bg-black/80 backdrop-blur-md border border-white/10 rounded-lg p-3 shadow-2xl flex items-center space-x-3 min-w-75">
-        <div className={`p-1.5 rounded-md bg-white/5 ${isError ? "text-red-500" : "text-emerald-500"}`}>
-          <IconComponent className="h-4 w-4" />
-        </div>
-        <div className="flex-1">
-          <p className="text-sm font-medium text-white">{message}</p>
-        </div>
-        <button
-          onClick={onClose}
-          className="text-gray-500 hover:text-white transition-colors"
-        >
-          <X className="h-4 w-4" />
-        </button>
-      </div>
+    <div role="status" className="enter fixed inset-x-4 top-4 z-50 mx-auto flex w-fit max-w-[calc(100%-2rem)] items-center gap-3 rounded-2xl border border-white/15 bg-[#211f38] py-2 pr-2 pl-4 text-sm font-medium text-white shadow-xl">
+      {type === "error" ? (
+        <CircleAlert className="shrink-0 text-rose-300" size={19} />
+      ) : (
+        <CircleCheck className="shrink-0 text-emerald-300" size={19} />
+      )}
+      {message}
+      <button onClick={onClose} aria-label="Dismiss message" className="icon-button">
+        <X size={17} />
+      </button>
     </div>
   );
 };

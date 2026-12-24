@@ -5,25 +5,14 @@ interface QRCodeDisplayProps {
   url: string;
 }
 
-export const QRCodeDisplay: React.FC<QRCodeDisplayProps> = ({ url }) => {
-  return (
-    <div className="flex justify-center animate-fade-in">
-      <div className="p-4 bg-white rounded-2xl shadow-lg">
-        <QRCodeSVG
-          value={url}
-          size={192}
-          level={"H"}
-          marginSize={4}
-          imageSettings={{
-            src: "/icon.png",
-            x: undefined,
-            y: undefined,
-            height: 24,
-            width: 24,
-            excavate: true,
-          }}
-        />
-      </div>
-    </div>
-  );
-};
+export const QRCodeDisplay: React.FC<QRCodeDisplayProps> = ({ url }) => (
+  <QRCodeSVG
+    value={url}
+    title="Scan to receive files"
+    size={196}
+    className="rounded-xl"
+    level="H"
+    marginSize={4}
+    fgColor="#121329"
+  />
+);

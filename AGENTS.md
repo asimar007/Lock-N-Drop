@@ -22,7 +22,7 @@ Use Bun. `bun.lock` is the only lockfile; do not create `package-lock.json`.
 ## Folder map
 
 - `src/App.tsx`: page layout, the `mode` state (`select` / `send` / `receive`), URL and `sessionStorage` handling
-- `src/components/`: UI components, one main component per file
+- `src/components/`: UI components, one main component per file. Help, legal and cancellation dialogs share `Modal.tsx`.
 - `src/hooks/useFileTransfer.ts`: all session state; the only code that uses the service
 - `src/services/FileTransferService.ts`: PeerJS, chunking, acknowledgements, reconnect
 - `src/types/index.ts`: types shared by the UI and the hook
@@ -52,8 +52,9 @@ Where new code goes:
 - Build output is `dist/` (gitignored).
 - Tailwind is v4 and configured in `src/index.css`. Do not add `tailwind.config.js`, `postcss.config.js` or `autoprefixer`.
 - Keep element-wide rules (`*`, `input:focus`) inside `@layer base`. Outside a layer they override every Tailwind class.
-- Keep the custom `hover` variant in `src/index.css`. Without it, the button that removes a file never appears on touch screens.
+- Keep the custom `hover` variant in `src/index.css`. File removal must stay visible without hovering.
 - `space-y-*` sets a bottom margin, and an `mb-*` class on a child replaces that gap instead of adding to it.
+- Inter is bundled locally via `@fontsource-variable/inter`. The pixel landscapes in `public/valley*.png` switch by aspect ratio.
 - The app is always dark: `src/App.tsx` adds the `dark` class on mount.
 
 ## Gotchas
@@ -65,6 +66,7 @@ Where new code goes:
 - A received file counts as completed only in `onFileReceived`, after the download starts. 100% progress does not mean saved.
 - A session belongs to the first receiver. Other peers get `session-cancelled` with reason `busy`; the same peer ID may reconnect.
 - `close()` and `cancelSession()` silence all service callbacks. After an `await` in the hook, check that `fileTransferService.current` is still the same service, because the user may have started a new session.
+- Send and Receive share a panel. Switching tabs keeps the file selection. Only the session completion callback signals that the whole batch is done.
 - The sender starts automatically 500 ms after connecting, from an effect in `src/App.tsx`. Changing `session.status` values can break this.
 - `session` changes on every progress update. Effects that touch the URL or storage must depend on single values such as `senderCode`, because Safari throws after about 100 history calls in 30 seconds.
 - `sessionStorage` key `lnd_sender_code` stops a sender who reloads from joining their own session.

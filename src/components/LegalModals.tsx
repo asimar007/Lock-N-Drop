@@ -1,54 +1,14 @@
 import React from "react";
-import { X, Shield, FileText } from "lucide-react";
+import { Modal } from "./Modal";
 
 // Change this only when the text below changes
 const LAST_UPDATED = "December 24, 2026";
-
-interface ModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  title: string;
-  children: React.ReactNode;
-}
-
-const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children }) => {
-  if (!isOpen) return null;
-
-  return (
-    <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs">
-      <div
-        className="relative w-full max-w-2xl max-h-[80vh] overflow-hidden bg-black border border-white/10 rounded-2xl shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-center justify-between p-6 border-b border-white/10 bg-white/5">
-          <h2 className="text-xl font-bold flex items-center gap-2">
-            {title === "Privacy Policy" ? (
-              <Shield className="h-5 w-5 text-emerald-400" />
-            ) : (
-              <FileText className="h-5 w-5 text-blue-400" />
-            )}
-            {title}
-          </h2>
-          <button
-            onClick={onClose}
-            className="p-2 rounded-full hover:bg-white/10 transition-colors"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-        <div className="p-6 overflow-y-auto max-h-[calc(80vh-80px)] text-gray-300 space-y-4 text-sm leading-relaxed">
-          {children}
-        </div>
-      </div>
-    </div>
-  );
-};
 
 export const PrivacyPolicy: React.FC<{
   isOpen: boolean;
   onClose: () => void;
 }> = (props) => (
-  <Modal {...props} title="Privacy Policy">
+  <Modal {...props} wide title="Privacy Policy">
     <p>
       <strong>Last Updated: {LAST_UPDATED}</strong>
     </p>
@@ -97,7 +57,7 @@ export const TermsOfService: React.FC<{
   isOpen: boolean;
   onClose: () => void;
 }> = (props) => (
-  <Modal {...props} title="Terms of Service">
+  <Modal {...props} wide title="Terms of Service">
     <p>
       <strong>Last Updated: {LAST_UPDATED}</strong>
     </p>
