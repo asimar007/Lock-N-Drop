@@ -97,8 +97,8 @@ export const CodeEntry: React.FC<CodeEntryProps> = ({
 
   return (
     <div className="relative group">
-      <div className="absolute inset-0 bg-gradient-to-r from-emerald-500 to-teal-600 rounded-3xl blur-xl opacity-20 group-hover:opacity-30 transition-opacity"></div>
-      <div className="relative bg-black/90 backdrop-blur-sm rounded-3xl shadow-xl border border-white/10 p-8">
+      <div className="absolute inset-0 bg-linear-to-r from-emerald-500 to-teal-600 rounded-3xl blur-xl opacity-20 group-hover:opacity-30 transition-opacity"></div>
+      <div className="relative bg-black/90 backdrop-blur-xs rounded-3xl shadow-xl border border-white/10 p-8">
         <div className="text-center space-y-8">
           {/* Header with Security Indicators */}
           <div className="space-y-4">
@@ -127,14 +127,16 @@ export const CodeEntry: React.FC<CodeEntryProps> = ({
                 {code.map((digit, index) => (
                   <input
                     key={index}
-                    ref={(el) => (inputRefs.current[index] = el)}
+                    ref={(el) => {
+                      inputRefs.current[index] = el;
+                    }}
                     type="text"
                     maxLength={1}
                     value={digit}
                     onChange={(e) => handleInputChange(index, e.target.value)}
                     onKeyDown={(e) => handleKeyDown(index, e)}
                     onPaste={handlePaste}
-                    className="aspect-square text-center text-2xl sm:text-3xl font-mono font-bold border border-white/10 rounded-lg focus:border-white/30 focus:ring-0 focus:bg-white/10 transition-all duration-200 bg-black/20 text-white placeholder-white/20 outline-none w-full h-full p-0"
+                    className="aspect-square text-center text-2xl sm:text-3xl font-mono font-bold border border-white/10 rounded-lg focus:border-white/30 focus:ring-0 focus:bg-white/10 transition-all duration-200 bg-black/20 text-white placeholder-white/20 outline-hidden w-full h-full p-0"
                     disabled={isConnecting}
                   />
                 ))}

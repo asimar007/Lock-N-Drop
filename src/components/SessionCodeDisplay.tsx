@@ -56,11 +56,11 @@ export const SessionCodeDisplay: React.FC<SessionCodeDisplayProps> = ({
 
   return (
     <div className="relative group">
-      <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-3xl blur-xl opacity-20 group-hover:opacity-30 transition-opacity"></div>
-      <div className="relative bg-white/90 dark:bg-black/90 backdrop-blur-sm rounded-3xl shadow-xl border border-white/50 dark:border-white/10 p-8">
+      <div className="absolute inset-0 bg-linear-to-r from-blue-600 to-indigo-600 rounded-3xl blur-xl opacity-20 group-hover:opacity-30 transition-opacity"></div>
+      <div className="relative bg-white/90 dark:bg-black/90 backdrop-blur-xs rounded-3xl shadow-xl border border-white/50 dark:border-white/10 p-8">
         <div className="text-center space-y-6">
           {/* Header with Security Badge */}
-          <div className="flex items-center justify-center space-x-3 mb-2">
+          <div className="flex items-center justify-center space-x-3">
             <div className="flex items-center space-x-2 bg-emerald-100 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 px-3 py-1 rounded-full text-xs font-medium">
               <Shield className="h-3 w-3" />
               <span>Encrypted</span>

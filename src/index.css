@@ -1,6 +1,9 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Tailwind v4 ignores hover on touch devices; the file remove button needs it. */
+@custom-variant hover (&:hover);
 
 /* Dark mode support */
 @layer base {
@@ -10,6 +13,24 @@
 
   body {
     @apply transition-colors duration-300 bg-black text-white;
+  }
+
+  /* Tailwind v4 dropped the pointer cursor on buttons */
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  /* Transitions */
+  * {
+    @apply transition-colors;
+    transition-duration: 200ms;
+  }
+
+  /* Input styles */
+  input:focus,
+  textarea:focus,
+  select:focus {
+    @apply ring-1 ring-white border-white outline-hidden;
   }
 }
 
@@ -37,14 +58,12 @@
 }
 
 /* Smooth animations */
-@layer utilities {
-  .animate-fade-in {
-    animation: fadeIn 0.5s ease-in-out;
-  }
+@utility animate-fade-in {
+  animation: fadeIn 0.5s ease-in-out;
+}
 
-  .animate-slide-up {
-    animation: slideUp 0.3s ease-out;
-  }
+@utility animate-slide-up {
+  animation: slideUp 0.3s ease-out;
 }
 
 @keyframes fadeIn {
@@ -80,19 +99,7 @@
   }
 }
 
-/* Transitions */
-* {
-  @apply transition-colors duration-200;
-}
-
 /* Custom selection colors */
 ::selection {
   @apply bg-white text-black;
-}
-
-/* Input styles */
-input:focus,
-textarea:focus,
-select:focus {
-  @apply ring-1 ring-white border-white outline-none;
 }

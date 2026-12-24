@@ -25,7 +25,7 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm ">
+    <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs ">
       <div
         className="relative w-full max-w-md overflow-hidden bg-zinc-900 border border-white/10 rounded-2xl shadow-2xl "
         onClick={(e) => e.stopPropagation()}

@@ -6,15 +6,15 @@ export const NotFound: React.FC = () => {
     <div className="min-h-screen flex items-center justify-center p-4 bg-black text-white relative overflow-hidden font-sans">
       {/* Background Grid Pattern */}
       <div className="fixed inset-0 z-0 pointer-events-none">
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#222_1px,transparent_1px),linear-gradient(to_bottom,#222_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-40"></div>
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#222_1px,transparent_1px),linear-gradient(to_bottom,#222_1px,transparent_1px)] bg-size-[4rem_4rem] mask-[radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-40"></div>
       </div>
 
       <div className="relative z-10 text-center space-y-8 animate-fade-in">
-        <div className="inline-flex p-6 rounded-full bg-red-500/10 mb-4 animate-pulse">
+        <div className="inline-flex p-6 rounded-full bg-red-500/10 mb-12 animate-pulse">
           <Unplug className="h-16 w-16 text-red-500" />
         </div>
 
-        <h1 className="text-6xl font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-b from-white to-gray-500">
+        <h1 className="text-6xl font-bold tracking-tight bg-clip-text text-transparent bg-linear-to-b from-white to-gray-500">
           404
         </h1>
 

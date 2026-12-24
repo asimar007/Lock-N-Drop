@@ -163,10 +163,10 @@ export const FileSelector: React.FC<FileSelectorProps> = ({
         {selectedFiles.map((file, index) => (
           <div
             key={`${file.name}-${file.size}-${index}`}
-            className="flex items-center justify-between gap-3 min-w-0 overflow-hidden p-3 bg-gradient-to-r from-slate-50 to-slate-100 dark:from-white/5 dark:to-white/5 rounded-xl border border-slate-200 dark:border-white/10 group hover:shadow-md transition-all duration-200"
+            className="flex items-center justify-between gap-3 min-w-0 overflow-hidden p-3 bg-linear-to-r from-slate-50 to-slate-100 dark:from-white/5 dark:to-white/5 rounded-xl border border-slate-200 dark:border-white/10 group hover:shadow-md transition-all duration-200"
           >
             <div className="flex items-center space-x-3 flex-1 min-w-0">
-              <div className="flex-shrink-0">{getFileTypeIcon(file.type)}</div>
+              <div className="shrink-0">{getFileTypeIcon(file.type)}</div>
 
               <div className="flex-1 min-w-0">
                 <p
@@ -183,7 +183,7 @@ export const FileSelector: React.FC<FileSelectorProps> = ({
 
             <button
               onClick={() => removeFile(index)}
-              className="flex-shrink-0 p-1.5 text-slate-400 dark:text-gray-500 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-lg transition-all duration-200 opacity-0 group-hover:opacity-100"
+              className="shrink-0 p-1.5 text-slate-400 dark:text-gray-500 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-lg transition-all duration-200 opacity-0 group-hover:opacity-100"
             >
               <X className="h-4 w-4" />
             </button>

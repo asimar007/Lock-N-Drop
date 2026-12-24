@@ -14,10 +14,10 @@ export const ErrorDisplay: React.FC<ErrorDisplayProps> = ({
 }) => {
   return (
     <div className="relative group">
-      <div className="absolute inset-0 bg-gradient-to-r from-red-500 to-rose-500 rounded-2xl blur-xl opacity-20 group-hover:opacity-30 transition-opacity"></div>
-      <div className="relative bg-gradient-to-r from-red-50 to-rose-50 border border-red-200 rounded-2xl p-6 shadow-lg">
+      <div className="absolute inset-0 bg-linear-to-r from-red-500 to-rose-500 rounded-2xl blur-xl opacity-20 group-hover:opacity-30 transition-opacity"></div>
+      <div className="relative bg-linear-to-r from-red-50 to-rose-50 border border-red-200 rounded-2xl p-6 shadow-lg">
         <div className="flex items-start space-x-4">
-          <div className="flex-shrink-0 w-10 h-10 bg-white/80 rounded-xl flex items-center justify-center text-red-600">
+          <div className="shrink-0 w-10 h-10 bg-white/80 rounded-xl flex items-center justify-center text-red-600">
             <AlertTriangle className="h-5 w-5" />
           </div>
 
@@ -28,12 +28,12 @@ export const ErrorDisplay: React.FC<ErrorDisplayProps> = ({
                 Security Notice
               </p>
             </div>
-            <p className="text-sm font-medium text-red-800 break-words">
+            <p className="text-sm font-medium text-red-800 wrap-break-word">
               {error}
             </p>
           </div>
 
-          <div className="flex items-center space-x-2 flex-shrink-0">
+          <div className="flex items-center space-x-2 shrink-0">
             {onRetry && (
               <button
                 onClick={onRetry}

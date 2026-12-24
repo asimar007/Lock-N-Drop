@@ -101,20 +101,20 @@ export const TransferProgress: React.FC<TransferProgressProps> = ({
       />
       {/* ... existing background ... */}
       <div
-        className={`absolute inset-0 bg-gradient-to-r ${
+        className={`absolute inset-0 bg-linear-to-r ${
           role === "sender"
             ? "from-blue-600 to-indigo-600"
             : "from-emerald-500 to-teal-600"
         } rounded-3xl blur-xl opacity-20 group-hover:opacity-30 transition-opacity`}
       ></div>
 
-      <div className="relative bg-black/90 backdrop-blur-sm rounded-3xl shadow-xl border border-white/10 p-8 space-y-6">
+      <div className="relative bg-black/90 backdrop-blur-xs rounded-3xl shadow-xl border border-white/10 p-8 space-y-6">
         {/* Header */}
         <div className="flex flex-row flex-wrap items-center justify-between gap-3 sm:gap-0">
           <div className="flex items-center space-x-3">
             {/* ... existing header content ... */}
             <div
-              className={`w-10 h-10 bg-gradient-to-br ${
+              className={`w-10 h-10 bg-linear-to-br ${
                 role === "sender"
                   ? "from-blue-500/20 to-indigo-500/20"
                   : "from-emerald-500/20 to-teal-500/20"
@@ -173,7 +173,7 @@ export const TransferProgress: React.FC<TransferProgressProps> = ({
           <div className="relative">
             <div className="w-full bg-gray-800 rounded-full h-4 overflow-hidden">
               <div
-                className={`h-4 bg-gradient-to-r ${getProgressBarColor()} rounded-full transition-all duration-500 ease-out relative overflow-hidden`}
+                className={`h-4 bg-linear-to-r ${getProgressBarColor()} rounded-full transition-all duration-500 ease-out relative overflow-hidden`}
                 style={{ width: `${overallProgress}%` }}
               >
                 <div className="absolute inset-0 bg-white/20 animate-pulse"></div>
@@ -195,7 +195,7 @@ export const TransferProgress: React.FC<TransferProgressProps> = ({
               key={transfer.id}
               className="flex items-center space-x-4 min-w-0 overflow-hidden p-4 bg-white/5 rounded-2xl border border-white/10 hover:shadow-md transition-all duration-200"
             >
-              <div className="flex-shrink-0">
+              <div className="shrink-0">
                 {getStatusIcon(transfer.status)}
               </div>
 
@@ -207,7 +207,7 @@ export const TransferProgress: React.FC<TransferProgressProps> = ({
                   >
                     {transfer.name}
                   </p>
-                  <span className="text-xs text-gray-400 font-medium ml-2 flex-shrink-0">
+                  <span className="text-xs text-gray-400 font-medium ml-2 shrink-0">
                     {formatFileSize(transfer.size)}
                   </span>
                 </div>
@@ -217,7 +217,7 @@ export const TransferProgress: React.FC<TransferProgressProps> = ({
                     <div className="relative">
                       <div className="w-full bg-gray-800 rounded-full h-2 overflow-hidden">
                         <div
-                          className={`h-2 bg-gradient-to-r ${getStatusColor(
+                          className={`h-2 bg-linear-to-r ${getStatusColor(
                             transfer.status,
                           )} rounded-full transition-all duration-300 relative overflow-hidden`}
                           style={{ width: `${transfer.progress * 100}%` }}

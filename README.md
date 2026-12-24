@@ -51,7 +51,7 @@ Visit **[www.lockndrop.asimsk.site](https://www.lockndrop.asimsk.site)** to star
 
 ## 🏗️ Development Setup
 
-This project uses **Vite** and **React**. It requires **Node.js 18+**.
+This project uses **Vite** and **React**. It requires **Bun** and **Node.js 20.19+, 22.13+ or 24+**.
 
 ### Installation
 
@@ -60,15 +60,11 @@ This project uses **Vite** and **React**. It requires **Node.js 18+**.
 git clone https://github.com/asimar007/Lock-N-Drop.git
 cd Lock-N-Drop
 
-# Install dependencies (We recommend Bun or npm)
+# Install dependencies
 bun install
-# or
-npm install
 
 # Start development server
 bun dev
-# or
-npm run dev
 ```
 
 ### Environment Configuration
@@ -113,7 +109,7 @@ A -- 🔒 Encrypted Direct Stream (WebRTC) --> C
 
 ### Frontend & Core
 
-- **React 18** - Modern UI framework with hooks
+- **React 19** - Modern UI framework with hooks
 - **TypeScript** - Type-safe development
 - **Vite** - Fast development and building
 - **PeerJS** - WebRTC wrapper for simple P2P connections
@@ -144,7 +140,7 @@ We welcome contributions! Here's how to get started:
 
 ```bash
 # Build verification
-npm run build
+bun run build
 ```
 
 ---

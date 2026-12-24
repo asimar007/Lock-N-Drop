@@ -6,7 +6,6 @@ import {
   ArrowDown,
   Shield,
   Database,
-  Github,
   Zap,
 } from "lucide-react";
 import { FileSelector } from "./components/FileSelector";
@@ -22,8 +21,23 @@ import { useFileTransfer } from "./hooks/useFileTransfer";
 
 type AppMode = "select" | "send" | "receive";
 
+/** Code from a shared link, or "" if absent, malformed, or our own (sender reload). */
+function readSharedCode(): string {
+  const codeParam = new URLSearchParams(window.location.search).get("code");
+  if (!codeParam || sessionStorage.getItem("lnd_sender_code") === codeParam) {
+    return "";
+  }
+
+  const sanitizedCode = codeParam
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "")
+    .slice(0, 4);
+  return sanitizedCode.length === 4 ? sanitizedCode : "";
+}
+
 function App() {
-  const [mode, setMode] = useState<AppMode>("select");
+  const [initialCode] = useState(readSharedCode);
+  const [mode, setMode] = useState<AppMode>(initialCode ? "receive" : "select");
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
@@ -45,47 +59,14 @@ function App() {
   const [showPrivacy, setShowPrivacy] = useState(false);
   const [showTerms, setShowTerms] = useState(false);
 
-  const [initialCode, setInitialCode] = useState("");
-
-  // Enforce dark mode on mount and check for shared code
+  // Enforce dark mode on mount and drop the consumed code from the URL
   useEffect(() => {
     document.documentElement.classList.add("dark");
 
-    // Check for "code" query parameter
-    const params = new URLSearchParams(window.location.search);
-    const codeParam = params.get("code");
-
-    if (codeParam) {
-      // Check if WE are the sender of this code (via sessionStorage)
-      const isMyCode = sessionStorage.getItem("lnd_sender_code") === codeParam;
-
-      if (isMyCode) {
-        // Clear the URL and storage, stay in "select" mode
-        window.history.replaceState(
-          {},
-          document.title,
-          window.location.pathname,
-        );
-        sessionStorage.removeItem("lnd_sender_code");
-        return;
-      }
-
-      const sanitizedCode = codeParam
-        .toUpperCase()
-        .replace(/[^A-Z0-9]/g, "")
-        .slice(0, 4);
-
-      if (sanitizedCode.length === 4) {
-        setInitialCode(sanitizedCode);
-        setMode("receive");
-        // Clear the query param from URL without refreshing
-        window.history.replaceState(
-          {},
-          document.title,
-          window.location.pathname,
-        );
-      }
+    if (new URLSearchParams(window.location.search).has("code")) {
+      window.history.replaceState({}, document.title, window.location.pathname);
     }
+    sessionStorage.removeItem("lnd_sender_code");
   }, []);
 
   // Update URL with code when session is active (Sender)
@@ -161,7 +142,11 @@ function App() {
   };
 
   const handleCodeSubmit = async (code: string) => {
-    await connectToSession(code);
+    if (!(await connectToSession(code))) {
+      setToastMessage("Invalid or expired code. Please check and try again.");
+      setToastType("error");
+      setShowToast(true);
+    }
   };
 
   const handleReset = React.useCallback(() => {
@@ -187,16 +172,6 @@ function App() {
   const handleCloseToast = () => {
     setShowToast(false);
   };
-
-  // Handle specific errors via Toast instead of ErrorDisplay
-  useEffect(() => {
-    if (error === "Invalid or expired code. Please check and try again.") {
-      setToastMessage(error);
-      setToastType("error");
-      setShowToast(true);
-      dismissError();
-    }
-  }, [error, dismissError]);
 
   // Set up transfer complete handler to reset to home page with delay
   useEffect(() => {
@@ -224,8 +199,8 @@ function App() {
     <div className="min-h-screen relative font-sans selection:bg-white selection:text-black bg-black text-white">
       {/* Background Grid Pattern */}
       <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#222_1px,transparent_1px),linear-gradient(to_bottom,#222_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-40"></div>
-        <div className="absolute top-0 left-0 right-0 h-[500px] bg-gradient-to-b from-blue-900/10 via-transparent to-transparent blur-3xl opacity-30"></div>
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#222_1px,transparent_1px),linear-gradient(to_bottom,#222_1px,transparent_1px)] bg-size-[4rem_4rem] mask-[radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-40"></div>
+        <div className="absolute top-0 left-0 right-0 h-[500px] bg-linear-to-b from-blue-900/10 via-transparent to-transparent blur-3xl opacity-30"></div>
       </div>
 
       <div className="relative z-10 flex flex-col min-h-screen">
@@ -272,7 +247,20 @@ function App() {
                 rel="noreferrer"
                 className="p-2 rounded-full transition-colors hover:bg-white/10"
               >
-                <Github className="h-5 w-5" />
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-5 w-5"
+                  role="img"
+                  aria-label="GitHub"
+                >
+                  <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+                  <path d="M9 18c-4.51 2-5-2-7-2" />
+                </svg>
               </a>
             </div>
           </div>
@@ -288,11 +276,11 @@ function App() {
         )}
 
         {/* Main Content */}
-        <main className="flex-grow flex flex-col items-center justify-start pt-6 sm:pt-10 px-4 sm:px-6 pb-12">
+        <main className="grow flex flex-col items-center justify-start pt-6 sm:pt-10 px-4 sm:px-6 pb-12">
           {/* Hero Text */}
           {mode === "select" && (
             <div className="text-center mb-12 animate-fade-in space-y-4">
-              <h1 className="text-4xl md:text-6xl font-bold tracking-tight max-w-3xl mx-auto bg-clip-text text-transparent bg-gradient-to-b from-white to-gray-500">
+              <h1 className="text-4xl md:text-6xl font-bold tracking-tight max-w-3xl mx-auto bg-clip-text text-transparent bg-linear-to-b from-white to-gray-500">
                 Share files securely. <br /> Leave no trace.
               </h1>
             </div>
@@ -313,7 +301,7 @@ function App() {
             {mode === "select" && (
               <div className="grid grid-cols-1 gap-6 animate-slide-up min-w-0">
                 {/* Send Card */}
-                <div className="group relative p-1 rounded-2xl transition-all duration-300 hover:bg-gradient-to-br hover:from-blue-500/20 hover:to-purple-500/20">
+                <div className="group relative p-1 rounded-2xl transition-all duration-300 hover:bg-linear-to-br hover:from-blue-500/20 hover:to-purple-500/20">
                   <div className="relative min-w-0 overflow-hidden p-6 rounded-xl border transition-all duration-300 bg-black border-white/10 hover:border-white/20">
                     <div className="flex items-start justify-between mb-6">
                       <div>
@@ -344,7 +332,7 @@ function App() {
                 </div>
 
                 {/* Receive Card */}
-                <div className="group relative p-1 rounded-2xl transition-all duration-300 hover:bg-gradient-to-br hover:from-emerald-500/20 hover:to-teal-500/20">
+                <div className="group relative p-1 rounded-2xl transition-all duration-300 hover:bg-linear-to-br hover:from-emerald-500/20 hover:to-teal-500/20">
                   <div className="relative min-w-0 overflow-hidden p-6 rounded-xl border transition-all duration-300 bg-black border-white/10 hover:border-white/20">
                     <div className="flex items-start justify-between mb-6">
                       <div>

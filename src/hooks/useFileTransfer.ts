@@ -199,8 +199,9 @@ export const useFileTransfer = () => {
     [session],
   );
 
+  /** Resolves false if the code is rejected; other failures surface via `error`. */
   const connectToSession = useCallback(
-    async (code: string) => {
+    async (code: string): Promise<boolean> => {
       setError("");
       setConnectionStatus("connecting");
 
@@ -212,16 +213,18 @@ export const useFileTransfer = () => {
         const success = await fileTransferService.current.joinSession(code);
 
         if (!success) {
-          setError("Invalid or expired code. Please check and try again.");
+          setError("");
           setConnectionStatus("disconnected");
-          return;
+          return false;
         }
 
         setSession({ code, role: "receiver", status: "waiting", files: [] });
+        return true;
       } catch (error) {
         console.error("Connection failed:", error);
         setError("Failed to connect. Please check the code and try again.");
         setConnectionStatus("disconnected");
+        return true;
       }
     },
     [createService],

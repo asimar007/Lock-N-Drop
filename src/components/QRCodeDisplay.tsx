@@ -13,7 +13,7 @@ export const QRCodeDisplay: React.FC<QRCodeDisplayProps> = ({ url }) => {
           value={url}
           size={192}
           level={"H"}
-          includeMargin={true}
+          marginSize={4}
           imageSettings={{
             src: "/icon.png",
             x: undefined,
