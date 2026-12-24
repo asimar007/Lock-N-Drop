@@ -122,7 +122,7 @@ export const CodeEntry: React.FC<CodeEntryProps> = ({
           {/* Code Input - Responsive Grid */}
           <div className="relative">
             <div className="bg-white/5 border border-white/10 rounded-2xl p-6 font-mono text-4xl font-bold text-white tracking-wider shadow-inner backdrop-blur-md">
-              <div className="grid grid-cols-4 gap-3 max-w-[200px] mx-auto">
+              <div className="grid grid-cols-4 gap-3 max-w-50 mx-auto">
                 {code.map((digit, index) => (
                   <input
                     key={index}

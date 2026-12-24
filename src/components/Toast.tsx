@@ -27,7 +27,7 @@ export const Toast: React.FC<ToastProps> = ({
 
   return (
     <div className="fixed top-20 right-4 z-50 animate-slide-up">
-      <div className="bg-black/80 backdrop-blur-md border border-white/10 rounded-lg p-3 shadow-2xl flex items-center space-x-3 min-w-[300px]">
+      <div className="bg-black/80 backdrop-blur-md border border-white/10 rounded-lg p-3 shadow-2xl flex items-center space-x-3 min-w-75">
         <div className={`p-1.5 rounded-md bg-white/5 ${isError ? "text-red-500" : "text-emerald-500"}`}>
           <IconComponent className="h-4 w-4" />
         </div>
