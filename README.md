@@ -139,6 +139,9 @@ We welcome contributions! Here's how to get started:
 ### Testing
 
 ```bash
+# Transfer tests
+bun run test
+
 # Build verification
 bun run build
 ```

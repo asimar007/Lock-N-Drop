@@ -56,21 +56,6 @@ export const TransferProgress: React.FC<TransferProgressProps> = ({
     }
   };
 
-  const getStatusColor = (status: FileTransfer["status"]) => {
-    switch (status) {
-      case "completed":
-        return "from-emerald-500 to-teal-500";
-      case "failed":
-        return "from-red-500 to-rose-500";
-      case "transferring":
-        return role === "sender"
-          ? "from-blue-500 to-indigo-500"
-          : "from-emerald-500 to-teal-500";
-      default:
-        return "from-slate-300 to-slate-400";
-    }
-  };
-
   const getProgressBarColor = () => {
     if (role === "sender") {
       return "from-blue-500 to-indigo-500";
@@ -217,9 +202,7 @@ export const TransferProgress: React.FC<TransferProgressProps> = ({
                     <div className="relative">
                       <div className="w-full bg-gray-800 rounded-full h-2 overflow-hidden">
                         <div
-                          className={`h-2 bg-linear-to-r ${getStatusColor(
-                            transfer.status,
-                          )} rounded-full transition-all duration-300 relative overflow-hidden`}
+                          className={`h-2 bg-linear-to-r ${getProgressBarColor()} rounded-full transition-all duration-300 relative overflow-hidden`}
                           style={{ width: `${transfer.progress * 100}%` }}
                         >
                           <div className="absolute inset-0 bg-white/30 animate-pulse"></div>

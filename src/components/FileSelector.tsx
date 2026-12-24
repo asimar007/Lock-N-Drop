@@ -16,11 +16,13 @@ const MAX_FILES = 10;
 
 interface FileSelectorProps {
   onFilesSelected: (files: File[]) => void;
+  onLimitExceeded: (limit: number, skipped: number) => void;
   selectedFiles: File[];
 }
 
 export const FileSelector: React.FC<FileSelectorProps> = ({
   onFilesSelected,
+  onLimitExceeded,
   selectedFiles,
 }) => {
   const [isDragOver, setIsDragOver] = useState(false);
@@ -47,13 +49,14 @@ export const FileSelector: React.FC<FileSelectorProps> = ({
 
   const processFiles = useCallback(
     (fileList: FileList | File[]) => {
-      const files = Array.from(fileList);
       // No size validation needed for P2P
-      onFilesSelected(
-        [...selectedFiles, ...files].slice(0, MAX_FILES),
-      );
+      const files = [...selectedFiles, ...Array.from(fileList)];
+      onFilesSelected(files.slice(0, MAX_FILES));
+      if (files.length > MAX_FILES) {
+        onLimitExceeded(MAX_FILES, files.length - MAX_FILES);
+      }
     },
-    [selectedFiles, onFilesSelected],
+    [selectedFiles, onFilesSelected, onLimitExceeded],
   );
 
   const handleDrop = useCallback(

@@ -15,7 +15,9 @@ Use Bun. `bun.lock` is the only lockfile; do not create `package-lock.json`.
 - Type check: `bunx tsc -p tsconfig.app.json && bunx tsc -p tsconfig.node.json`
   - Plain `bunx tsc` checks nothing, because the root `tsconfig.json` has `"files": []`.
   - `bunx tsc -b` leaves `*.tsbuildinfo` files that are not gitignored.
-- Tests: none exist, and there is no test runner. Ask before adding one.
+- All tests: `bun run test`
+- Single test: `bun test -t "part of the test name"`
+  - Tests use Bun's built-in runner. `tests/` is linted but not type checked. Ask before adding another test tool.
 
 ## Folder map
 
@@ -25,12 +27,13 @@ Use Bun. `bun.lock` is the only lockfile; do not create `package-lock.json`.
 - `src/services/FileTransferService.ts`: PeerJS, chunking, acknowledgements, reconnect
 - `src/types/index.ts`: types shared by the UI and the hook
 - `src/utils/`: small pure or DOM helpers
+- `tests/transfer.test.ts`: the real service running against an in-memory fake of PeerJS
 - `public/`: files copied unchanged into the build
 
 Where new code goes:
 
 - New UI: `src/components/`. New screen: a new `AppMode` value in `src/App.tsx`, not a router.
-- New network behavior: the service, exposed through a `TransferHandlers` callback, then the hook.
+- New network behavior: the service, exposed through a `TransferHandlers` callback, then the hook. Add a test in `tests/transfer.test.ts`.
 - Components must not import PeerJS or the service.
 
 ## Conventions
@@ -59,18 +62,22 @@ Where new code goes:
 - The React lint rules reject calling `setState` directly in an effect. Use a lazy `useState` initializer, as `readSharedCode` does in `src/App.tsx`, or an event handler.
 - `connectionStatus` is a plain string. `STATE_ERRORS` in the hook turns `failed`, `reconnecting` and `disconnected` into an error banner; every other state clears the banner.
 - Progress takes two paths. The sender updates files by index through the `sendFile` callback; the receiver updates by `fileId` through `onProgress`.
+- A received file counts as completed only in `onFileReceived`, after the download starts. 100% progress does not mean saved.
+- A session belongs to the first receiver. Other peers get `session-cancelled` with reason `busy`; the same peer ID may reconnect.
+- `close()` and `cancelSession()` silence all service callbacks. After an `await` in the hook, check that `fileTransferService.current` is still the same service, because the user may have started a new session.
 - The sender starts automatically 500 ms after connecting, from an effect in `src/App.tsx`. Changing `session.status` values can break this.
+- `session` changes on every progress update. Effects that touch the URL or storage must depend on single values such as `senderCode`, because Safari throws after about 100 history calls in 30 seconds.
 - `sessionStorage` key `lnd_sender_code` stops a sender who reloads from joining their own session.
 - Any path except `/` and `/index.html` renders `NotFound`.
 - The receiver keeps each whole file in memory, so do not claim unlimited size in new text.
-- Encryption is WebRTC's built-in DTLS. There is no AES code in the app, although the header tooltip says so.
+- Encryption is WebRTC's built-in DTLS. There is no encryption code in the app, so do not claim any.
 - Signaling uses the public PeerJS server, so testing a transfer needs internet access.
 
 ## Ask before changing
 
 - The transfer format or peer IDs in `FileTransferService.ts`: message types, the chunk layout (4-byte little-endian metadata length, JSON metadata, bytes), the `LND-` prefix and the 4-character code. Tabs on an older version must still work with a newer one.
 - Custom STUN/TURN servers. Support was added in `fbf0da1` and reverted in `0a1331e`.
-- Legal text in `src/components/LegalModals.tsx`, and security claims in the UI or README.
+- Legal text in `src/components/LegalModals.tsx`, and security claims in the UI or README. Update `LAST_UPDATED` when the legal text changes.
 - Hosting and domain. The live site is https://lockndrop.asimx.site (no `www`) on Vercel, which ignores `public/.htaccess`. The URL is repeated in `index.html`, `package.json`, `README.md` and `public/`; change all of them together.
 
 Never edit `bun.lock`, `dist/` or `node_modules/` by hand.
@@ -79,9 +86,9 @@ Never edit `bun.lock`, `dist/` or `node_modules/` by hand.
 
 Do not copy these patterns, and do not fix them as a side effect of other work.
 
-- A code with no sender shows "Connection failed" and hides the code inputs. `joinSession` resolves `true` before it reaches the sender.
-- After one completed transfer, the sender does not return home by itself after the next one. `endSession` clears the completion callback, and `App.tsx` sets it only on mount.
-- Received files with the same name are all marked complete together, because `onFileReceived` matches by name.
+- Session codes are short and come from `Math.random`, so they can be guessed.
+- `public/.htaccess` has no effect on Vercel, so its security headers are not sent and unknown paths show Vercel's own 404 page.
+- If the receiver's browser disappears without closing the connection, the sender can stay on "Sending Files" for a long time.
 
 ## Keep this file current
 
@@ -96,6 +103,7 @@ Edit or delete the lines that became wrong instead of adding a change log. Skip 
 
 ## Done checklist
 
+- [ ] `bun run test`
 - [ ] `bun run lint`
 - [ ] `bunx tsc -p tsconfig.app.json && bunx tsc -p tsconfig.node.json`
 - [ ] `bun run build`

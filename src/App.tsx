@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import {
   Lock,
   ArrowLeft,
@@ -36,12 +36,13 @@ function readSharedCode(): string {
 }
 
 function App() {
-  const [initialCode] = useState(readSharedCode);
+  const [initialCode, setInitialCode] = useState(readSharedCode);
   const [mode, setMode] = useState<AppMode>(initialCode ? "receive" : "select");
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
   const [toastType, setToastType] = useState<"success" | "error">("success");
+  const returnHomeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const {
     session,
@@ -52,6 +53,7 @@ function App() {
     connectToSession,
     resetSession,
     setOnTransferComplete,
+    setOnSessionAborted,
     dismissError,
     cancelSession,
   } = useFileTransfer();
@@ -69,26 +71,31 @@ function App() {
     sessionStorage.removeItem("lnd_sender_code");
   }, []);
 
-  // Update URL with code when session is active (Sender)
+  const hasSession = session !== null;
+  const senderCode = session?.role === "sender" ? session.code : "";
+
+  // Update URL with code when session is active (Sender).
+  // Must not depend on `session`: it changes with every progress update, and
+  // Safari throws after about 100 history calls in 30 seconds.
   useEffect(() => {
-    if (session && session.role === "sender" && session.code) {
+    if (senderCode) {
       const url = new URL(window.location.href);
-      url.searchParams.set("code", session.code);
-      window.history.pushState({}, "", url);
+      url.searchParams.set("code", senderCode);
+      window.history.replaceState({}, "", url);
 
       // Mark this code as ours
-      sessionStorage.setItem("lnd_sender_code", session.code);
-    } else if (!session && mode === "select") {
+      sessionStorage.setItem("lnd_sender_code", senderCode);
+    } else if (!hasSession && mode === "select") {
       // Clear code from URL when resetting to select mode
       const url = new URL(window.location.href);
       if (url.searchParams.has("code")) {
         url.searchParams.delete("code");
-        window.history.pushState({}, "", url);
+        window.history.replaceState({}, "", url);
       }
       // Clear our ownership flag
       sessionStorage.removeItem("lnd_sender_code");
     }
-  }, [session, mode]);
+  }, [senderCode, hasSession, mode]);
 
   // Prevent accidental refresh during active session
   useEffect(() => {
@@ -137,19 +144,25 @@ function App() {
     }
   }, [session, connectionStatus, selectedFiles, handleStartTransfer]);
 
+  const notify = useCallback((message: string, type: "success" | "error") => {
+    setToastMessage(message);
+    setToastType(type);
+    setShowToast(true);
+  }, []);
+
   const handleReceiveMode = () => {
+    setInitialCode(""); // A code from a shared link is submitted only once
     setMode("receive");
   };
 
   const handleCodeSubmit = async (code: string) => {
     if (!(await connectToSession(code))) {
-      setToastMessage("Invalid or expired code. Please check and try again.");
-      setToastType("error");
-      setShowToast(true);
+      notify("Invalid or expired code. Please check and try again.", "error");
     }
   };
 
   const handleReset = React.useCallback(() => {
+    clearTimeout(returnHomeTimer.current);
     resetSession();
     setSelectedFiles([]);
     setMode("select");
@@ -164,9 +177,7 @@ function App() {
 
   const handleRetryConnection = () => {
     dismissError();
-    if (mode === "send" && selectedFiles.length > 0) {
-      regenerateCode();
-    }
+    regenerateCode();
   };
 
   const handleCloseToast = () => {
@@ -177,15 +188,21 @@ function App() {
   useEffect(() => {
     setOnTransferComplete(() => {
       // Small delay to show success state before redirecting
-      setTimeout(() => {
+      returnHomeTimer.current = setTimeout(() => {
         handleReset();
         // Show a toast to confirm success
-        setToastMessage("Transfer completed successfully!");
-        setToastType("success");
-        setShowToast(true);
+        notify("Transfer completed successfully!", "success");
       }, 3000);
     });
-  }, [setOnTransferComplete, handleReset]);
+  }, [setOnTransferComplete, handleReset, notify]);
+
+  // Leave the transfer screen when the session ends early; the error stays visible
+  useEffect(() => {
+    setOnSessionAborted(() => {
+      clearTimeout(returnHomeTimer.current);
+      setMode("select");
+    });
+  }, [setOnSessionAborted]);
 
   // Check proper path
   if (
@@ -222,7 +239,7 @@ function App() {
             <div className="hidden md:flex items-center gap-6 text-sm font-medium opacity-60">
               <span
                 className="flex items-center gap-1.5 hover:opacity-100 transition-opacity"
-                title="AES-256 GCM encryption in browser"
+                title="WebRTC encryption (DTLS)"
               >
                 <Shield className="h-3.5 w-3.5" /> End-to-End Encrypted
               </span>
@@ -293,7 +310,7 @@ function App() {
                 <ErrorDisplay
                   error={error}
                   onDismiss={dismissError}
-                  onRetry={handleRetryConnection}
+                  onRetry={mode === "send" ? handleRetryConnection : undefined}
                 />
               </div>
             )}
@@ -317,6 +334,12 @@ function App() {
 
                     <FileSelector
                       onFilesSelected={setSelectedFiles}
+                      onLimitExceeded={(limit, skipped) =>
+                        notify(
+                          `Only ${limit} files per transfer. ${skipped} not added.`,
+                          "error",
+                        )
+                      }
                       selectedFiles={selectedFiles}
                     />
 
@@ -436,7 +459,6 @@ function App() {
                     <CodeEntry
                       onCodeSubmit={handleCodeSubmit}
                       isConnecting={connectionStatus === "connecting"}
-                      error={error}
                       initialCode={initialCode}
                     />
                   </div>

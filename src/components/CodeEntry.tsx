@@ -4,7 +4,6 @@ import { ArrowRight, Loader2, Shield, Lock } from "lucide-react";
 interface CodeEntryProps {
   onCodeSubmit: (code: string) => void;
   isConnecting: boolean;
-  error?: string;
   initialCode?: string;
 }
 

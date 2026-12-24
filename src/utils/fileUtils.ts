@@ -8,12 +8,7 @@ export function formatFileSize(bytes: number): string {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
 }
 
-export function downloadFile(
-  data: ArrayBuffer,
-  filename: string,
-  mimeType: string
-) {
-  const blob = new Blob([data], { type: mimeType });
+export function downloadFile(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
 
   const a = document.createElement("a");
