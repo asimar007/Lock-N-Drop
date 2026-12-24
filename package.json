@@ -1,7 +1,7 @@
 {
   "name": "lockndrop",
   "private": true,
-  "version": "2.0.0",
+  "version": "3.0.0",
   "type": "module",
   "description": "Serverless Peer-to-Peer file transfer. Unlimited speed, direct device-to-device, no size limits.",
   "keywords": [
@@ -13,7 +13,7 @@
     "privacy"
   ],
   "author": "Asim SK",
-  "homepage": "https://www.lockndrop.asimsk.site",
+  "homepage": "https://lockndrop.asimx.site",
   "repository": {
     "type": "git",
     "url": "https://github.com/asimar007/Lock-N-Drop.git"

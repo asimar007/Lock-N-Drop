@@ -2,7 +2,7 @@ User-agent: *
 Allow: /
 
 # Sitemap
-Sitemap: https://www.lockndrop.asimsk.site/sitemap.xml
+Sitemap: https://lockndrop.asimx.site/sitemap.xml
 
 # Security and Privacy
 Disallow: /api/

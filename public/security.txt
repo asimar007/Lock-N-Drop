@@ -1,10 +1,10 @@
 Contact: asimsk777@gmail.com
 Expires: 2025-12-31T23:59:59.000Z
-Encryption: https://keys.openpgp.org/search?q=security@lockndrop.asimsk.site
+Encryption: https://keys.openpgp.org/search?q=security@lockndrop.asimx.site
 Preferred-Languages: en
-Canonical: https://www.lockndrop.asimsk.site/.well-known/security.txt
-Policy: https://www.lockndrop.asimsk.site
-Acknowledgments: https://www.lockndrop.asimsk.site
+Canonical: https://lockndrop.asimx.site/.well-known/security.txt
+Policy: https://lockndrop.asimx.site
+Acknowledgments: https://lockndrop.asimx.site
 # Security Features
 # - Secure WebRTC Encryption (DTLS-SRTP)
 # - Zero Server Storage (Direct P2P)

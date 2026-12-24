@@ -4,7 +4,7 @@
 
 **Serverless P2P File Transfer • Direct Device-to-Device • No Server Storage**
 
-[![Live Demo](https://img.shields.io/badge/🌐-Live%20Demo-success?style=for-the-badge)](https://www.lockndrop.asimsk.site)
+[![Live Demo](https://img.shields.io/badge/🌐-Live%20Demo-success?style=for-the-badge)](https://lockndrop.asimx.site)
 [![Security](https://img.shields.io/badge/🛡️-WebRTC%20Encryption-red?style=for-the-badge)](https://webrtc-security.github.io/)
 [![Privacy](https://img.shields.io/badge/🔐-Direct%20P2P-purple?style=for-the-badge)](#security-architecture)
 
@@ -32,7 +32,7 @@ LocknDrop is a **secure, serverless peer-to-peer file transfer application**. Un
 
 ### 🌐 Try It Now
 
-Visit **[www.lockndrop.asimsk.site](https://www.lockndrop.asimsk.site)** to start transferring files securely!
+Visit **[lockndrop.asimx.site](https://lockndrop.asimx.site)** to start transferring files securely!
 
 ### 📤 Sending Files
 
