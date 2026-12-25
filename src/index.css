@@ -15,7 +15,6 @@
   --color-ink: #19132f;
 }
 
-@custom-variant dark (&:is(.dark *));
 @custom-variant hover (&:hover);
 @custom-variant compact (@media (max-height: 780px));
 @custom-variant short (@media (max-height: 840px));

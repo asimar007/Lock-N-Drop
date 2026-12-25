@@ -64,10 +64,8 @@ function App() {
   const [showHelp, setShowHelp] = useState(false);
   const [showTerms, setShowTerms] = useState(false);
 
-  // Enforce dark mode on mount and drop the consumed code from the URL
+  // Drop the consumed code from the URL
   useEffect(() => {
-    document.documentElement.classList.add("dark");
-
     if (new URLSearchParams(window.location.search).has("code")) {
       window.history.replaceState({}, document.title, window.location.pathname);
     }
@@ -158,7 +156,6 @@ function App() {
 
   const handleReceiveMode = () => {
     dismissError();
-    setInitialCode(""); // A code from a shared link is submitted only once
     setMode("receive");
   };
 
@@ -211,7 +208,6 @@ function App() {
 
   const backToSend = () => {
     resetSession();
-    setInitialCode("");
     setMode("select");
   };
 

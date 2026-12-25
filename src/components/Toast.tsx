@@ -3,21 +3,19 @@ import { CircleCheck, CircleAlert, X } from "lucide-react";
 
 interface ToastProps {
   message: string;
-  type?: "success" | "error";
-  duration?: number;
+  type: "success" | "error";
   onClose: () => void;
 }
 
 export const Toast: React.FC<ToastProps> = ({
   message,
-  type = "success",
-  duration = 5000,
+  type,
   onClose,
 }) => {
   useEffect(() => {
-    const timer = setTimeout(onClose, duration);
+    const timer = setTimeout(onClose, 5000);
     return () => clearTimeout(timer);
-  }, [duration, onClose, message]);
+  }, [onClose, message]);
 
   return (
     <div role="status" className="enter fixed inset-x-4 top-4 z-50 mx-auto flex w-fit max-w-[calc(100%-2rem)] items-center gap-3 rounded-2xl border border-white/15 bg-[#211f38] py-2 pr-2 pl-4 text-sm font-medium text-white shadow-xl">

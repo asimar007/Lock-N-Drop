@@ -55,7 +55,7 @@ Where new code goes:
 - Keep the custom `hover` variant in `src/index.css`. File removal must stay visible without hovering.
 - `space-y-*` sets a bottom margin, and an `mb-*` class on a child replaces that gap instead of adding to it.
 - Inter is bundled locally via `@fontsource-variable/inter`. The pixel landscapes in `public/valley*.png` switch by aspect ratio.
-- The app is always dark: `src/App.tsx` adds the `dark` class on mount.
+- The app is always dark: the base colors are in `src/index.css`. There is no `dark` class or `dark:` variant.
 
 ## Gotchas
 

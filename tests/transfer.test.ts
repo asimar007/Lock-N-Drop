@@ -16,18 +16,11 @@ class Emitter {
 class FakeConnection extends Emitter {
   open = false;
   other!: FakeConnection;
-  constructor(public peer: string) {
-    super();
-  }
   send(data: string | Uint8Array) {
     const payload = typeof data === "string" ? data : data.slice().buffer;
     setTimeout(() => this.other.open && this.other.emit("data", payload));
   }
-  close(options?: { flush?: boolean }) {
-    if (options?.flush) {
-      setTimeout(() => this.other.close());
-      return;
-    }
+  close() {
     if (!this.open) return;
     this.open = false;
     this.emit("close");
@@ -49,13 +42,13 @@ class FakePeer extends Emitter {
     setTimeout(() => this.emit("open", this.id));
   }
   connect(targetId: string) {
-    const local = new FakeConnection(targetId);
+    const local = new FakeConnection();
     const target = network.get(targetId);
     if (!target) {
       setTimeout(() => this.emit("error", { type: "peer-unavailable" }));
       return local;
     }
-    const remote = new FakeConnection(this.id);
+    const remote = new FakeConnection();
     local.other = remote;
     remote.other = local;
     this.connections.push(local);
