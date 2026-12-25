@@ -56,7 +56,6 @@ function App() {
     connectToSession,
     resetSession,
     setOnTransferComplete,
-    setOnSessionAborted,
     dismissError,
     cancelSession,
   } = useFileTransfer();
@@ -164,9 +163,8 @@ function App() {
   };
 
   const handleCodeSubmit = async (code: string) => {
-    if (!(await connectToSession(code))) {
-      notify("Invalid or expired code. Please check and try again.", "error");
-    }
+    setInitialCode(""); // Do not rejoin by itself when the code form comes back
+    await connectToSession(code);
   };
 
   const handleReset = React.useCallback(() => {
@@ -177,14 +175,15 @@ function App() {
     setMode("select");
   }, [resetSession]);
 
-  const handleRetryConnection = () => {
-    resetSession();
+  const handleRetryConnection = async () => {
+    await resetSession(); // It clears the service, so a new one must wait
     handleSendFiles();
   };
 
   const handleCloseToast = useCallback(() => setShowToast(false), []);
 
-  // Set up transfer complete handler to reset to home page with delay
+  // Set up transfer complete handler to reset to home page with delay.
+  // Runs again per session, because ending a session clears the handler.
   useEffect(() => {
     setOnTransferComplete(() => {
       setBatchComplete(true);
@@ -194,16 +193,7 @@ function App() {
         notify("Transfer completed successfully!", "success");
       }, 3000);
     });
-  }, [setOnTransferComplete, handleReset, notify]);
-
-  // Leave the transfer screen when the session ends early; the error stays visible
-  useEffect(() => {
-    setOnSessionAborted(() => {
-      clearTimeout(returnHomeTimer.current);
-      setBatchComplete(false);
-      setMode("select");
-    });
-  }, [setOnSessionAborted]);
+  }, [setOnTransferComplete, handleReset, notify, hasSession]);
 
   // Check proper path
   if (
@@ -342,8 +332,8 @@ function App() {
               transfers={session.files}
               role={session.role}
               done={batchComplete}
-              onCancel={() => {
-                cancelSession();
+              onCancel={async () => {
+                await cancelSession();
                 setMode("select");
               }}
             />
@@ -352,8 +342,10 @@ function App() {
           ) : !choosing && !error && (
             <div role="status" className="flex min-h-60 flex-col items-center justify-center gap-4">
               <LoaderCircle className="animate-spin text-accent" size={36} />
-              <h2 className="heading">{session ? "Connected" : "Creating your code…"}</h2>
-              {session && <p className="text-sm text-muted">Starting transfer…</p>}
+              <h2 className="heading">
+                {!session ? "Creating your code…" : connectionStatus === "connected" ? "Connected" : "Connecting…"}
+              </h2>
+              {connectionStatus === "connected" && <p className="text-sm text-muted">Starting transfer…</p>}
             </div>
           )}
         </section>

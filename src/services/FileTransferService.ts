@@ -4,7 +4,7 @@ import { generateSessionCode } from "../utils/code";
 interface ReassemblyContext {
   total: number;
   nextExpected: number;
-  chunks: Map<number, Uint8Array<ArrayBuffer>>;
+  chunks: Map<number, Uint8Array>;
   metadata: { name: string; type: string };
 }
 
@@ -12,6 +12,7 @@ interface OutgoingTransferContext {
   file: File;
   fileId: string;
   totalChunks: number;
+  chunkSize: number;
   nextChunkIndex: number;
   acknowledgedChunks: number;
   inflight: Set<number>;
@@ -28,6 +29,7 @@ interface TransferHeader {
   fileType: string;
   size: number;
   totalChunks: number;
+  chunkSize: number;
 }
 
 interface TransferChunk {
@@ -61,12 +63,8 @@ interface TransferSessionComplete {
   type: "session-complete";
 }
 
-/** Why a session ended early; absent when the other person cancelled it. */
-export type CancelReason = "busy" | "save-failed";
-
 interface TransferSessionCancelled {
   type: "session-cancelled";
-  reason?: CancelReason;
 }
 
 type TransferMessage =
@@ -82,17 +80,14 @@ const CHUNK_SIZE = 64 * 1024;
 const MAX_INFLIGHT_CHUNKS = 8;
 const MAX_RECONNECT_ATTEMPTS = 8;
 const RECONNECT_DELAY_MS = 1500;
-const CANCEL_FLUSH_TIMEOUT_MS = 5000;
 
 export interface TransferHandlers {
   onProgress?: (fileId: string, progress: number) => void;
-  /** Throwing here counts as a failed save. */
   onFileReceived?: (file: {
-    fileId: string;
     name: string;
-    data: Blob;
+    data: ArrayBuffer;
+    type: string;
   }) => void;
-  onFileFailed?: (name: string) => void;
   onFileStarted?: (file: {
     fileId: string;
     name: string;
@@ -100,7 +95,7 @@ export interface TransferHandlers {
     type: string;
   }) => void;
   onSessionComplete?: () => void;
-  onSessionCancelled?: (reason?: CancelReason) => void;
+  onSessionCancelled?: () => void;
   onConnectionStateChange?: (state: string) => void;
 }
 
@@ -109,9 +104,6 @@ export class FileTransferService {
   private conn: DataConnection | null = null;
   private role: "sender" | "receiver" | null = null;
   private targetPeerId: string | null = null;
-  /** Peer ID of the receiver this session's files belong to, once sending starts. */
-  private receiverId: string | null = null;
-  private settleJoin: ((joined: boolean) => void) | null = null;
   private explicitClose = false;
   private reconnectAttempts = 0;
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
@@ -142,34 +134,25 @@ export class FileTransferService {
     });
   }
 
-  /** Resolves true once connected to the sender, false if that fails. */
   async joinSession(code: string): Promise<boolean> {
     this.role = "receiver";
     this.targetPeerId = `LND-${code}`;
     this.explicitClose = false;
 
     return new Promise((resolve) => {
-      this.settleJoin = (joined) => {
-        this.settleJoin = null;
-        if (!joined) this.explicitClose = true;
-        resolve(joined);
-      };
-
       try {
         this.peer = new Peer();
 
         this.peer.on("open", () => {
           this.handlers.onConnectionStateChange?.("connecting");
           this.openReceiverConnection();
+          resolve(true);
         });
 
         this.peer.on("error", (err) => {
           console.error("Join Peer error:", err);
-          if (this.settleJoin) {
-            this.settleJoin(false);
-          } else {
-            this.handlers.onConnectionStateChange?.("failed");
-          }
+          this.handlers.onConnectionStateChange?.("failed");
+          resolve(false);
         });
 
         this.peer.on("disconnected", () => {
@@ -181,7 +164,8 @@ export class FileTransferService {
         });
       } catch (error) {
         console.error("Join session failed:", error);
-        this.settleJoin?.(false);
+        this.handlers.onConnectionStateChange?.("failed");
+        resolve(false);
       }
     });
   }
@@ -201,18 +185,6 @@ export class FileTransferService {
 
     this.peer.on("connection", (connection) => {
       console.log("Incoming connection...");
-      if (this.explicitClose) {
-        connection.close();
-        return;
-      }
-
-      const receiverId =
-        this.receiverId ?? (this.conn?.open ? this.conn.peer : null);
-      if (receiverId && connection.peer !== receiverId) {
-        this.refuseConnection(connection);
-        return;
-      }
-
       this.handleConnection(connection);
     });
 
@@ -241,18 +213,6 @@ export class FileTransferService {
     this.handleConnection(connection);
   }
 
-  /** One session serves one receiver; tell anyone else before hanging up. */
-  private refuseConnection(connection: DataConnection) {
-    connection.on("open", () => {
-      const msg: TransferSessionCancelled = {
-        type: "session-cancelled",
-        reason: "busy",
-      };
-      connection.send(JSON.stringify(msg));
-      connection.close({ flush: true });
-    });
-  }
-
   private handleConnection(connection: DataConnection) {
     if (this.conn && this.conn !== connection) {
       this.conn.close();
@@ -266,11 +226,9 @@ export class FileTransferService {
 
       this.reconnectAttempts = 0;
       this.clearReconnectTimer();
-      if (this.activeTransfer) this.receiverId ??= connection.peer;
       this.handlers.onConnectionStateChange?.(
         this.activeTransfer ? "reconnecting" : "connected",
       );
-      this.settleJoin?.(true);
 
       if (this.role === "receiver") {
         this.sendResumeOrReady();
@@ -293,9 +251,7 @@ export class FileTransferService {
 
     connection.on("error", (err) => {
       console.error("Connection error:", err);
-      if (this.settleJoin) {
-        this.settleJoin(false);
-      } else if (!this.explicitClose && this.conn === connection) {
+      if (!this.explicitClose && this.conn === connection) {
         this.handlers.onConnectionStateChange?.("reconnecting");
       }
     });
@@ -309,7 +265,6 @@ export class FileTransferService {
       throw new Error("Only the sender can send files");
     }
 
-    this.receiverId ??= this.conn?.peer ?? null;
     const fileId = crypto.randomUUID();
     const totalChunks = Math.ceil(file.size / CHUNK_SIZE);
 
@@ -318,6 +273,7 @@ export class FileTransferService {
         file,
         fileId,
         totalChunks,
+        chunkSize: CHUNK_SIZE,
         nextChunkIndex: 0,
         acknowledgedChunks: 0,
         inflight: new Set(),
@@ -341,31 +297,13 @@ export class FileTransferService {
     }
   }
 
-  /** Ends the session after telling the other side; fires no more handlers. */
-  async cancelSession(reason?: CancelReason) {
-    this.handlers = {};
-    this.explicitClose = true;
-    this.activeTransfer = null;
-
-    const conn = this.conn;
-    if (conn?.open) {
-      const msg: TransferSessionCancelled = {
-        type: "session-cancelled",
-        reason,
-      };
-      conn.send(JSON.stringify(msg));
-
-      // The message waits behind queued chunks, so let the other side hang up
-      await new Promise<void>((resolve) => {
-        const timer = setTimeout(resolve, CANCEL_FLUSH_TIMEOUT_MS);
-        conn.on("close", () => {
-          clearTimeout(timer);
-          resolve();
-        });
-        conn.close({ flush: true });
-      });
+  async cancelSession() {
+    if (this.conn?.open) {
+      const msg: TransferSessionCancelled = { type: "session-cancelled" };
+      this.conn.send(JSON.stringify(msg));
     }
 
+    await new Promise((resolve) => setTimeout(resolve, 100));
     await this.close();
   }
 
@@ -427,6 +365,7 @@ export class FileTransferService {
       fileType: transfer.file.type,
       size: transfer.file.size,
       totalChunks: transfer.totalChunks,
+      chunkSize: transfer.chunkSize,
     };
 
     this.conn.send(JSON.stringify(header));
@@ -562,15 +501,16 @@ export class FileTransferService {
           return;
         }
 
-        this.reassembleFile(msg.fileId, fileContext);
+        this.reassembleFile(msg.fileId, fileContext).catch((error) => {
+          console.error("Failed to reassemble file", error);
+        });
         break;
       }
       case "session-complete":
         this.handlers.onSessionComplete?.();
         break;
       case "session-cancelled":
-        this.explicitClose = true; // Do not reconnect to a cancelled session
-        this.handlers.onSessionCancelled?.(msg.reason);
+        this.handlers.onSessionCancelled?.();
         break;
     }
   }
@@ -606,7 +546,6 @@ export class FileTransferService {
   private handleReady() {
     if (!this.activeTransfer) return;
 
-    this.handlers.onConnectionStateChange?.("transferring");
     this.activeTransfer.nextChunkIndex = this.activeTransfer.acknowledgedChunks;
     this.activeTransfer.inflight.clear();
 
@@ -619,7 +558,6 @@ export class FileTransferService {
     const transfer = this.activeTransfer;
     if (!transfer || transfer.fileId !== msg.fileId) return;
 
-    this.handlers.onConnectionStateChange?.("transferring");
     transfer.acknowledgedChunks = Math.min(
       transfer.acknowledgedChunks,
       msg.nextChunkIndex,
@@ -739,7 +677,7 @@ export class FileTransferService {
     this.handlers.onConnectionStateChange?.("failed");
   }
 
-  private reassembleFile(fileId: string, context: ReassemblyContext) {
+  private async reassembleFile(fileId: string, context: ReassemblyContext) {
     const chunks: BlobPart[] = [];
 
     for (let i = 0; i < context.total; i += 1) {
@@ -748,30 +686,23 @@ export class FileTransferService {
         this.sendChunkAck(fileId, context.nextExpected);
         return;
       }
-      chunks.push(chunk);
+      chunks.push(chunk as unknown as BlobPart);
     }
+
+    const blob = new Blob(chunks, { type: context.metadata.type });
+
+    this.handlers.onFileReceived?.({
+      name: context.metadata.name,
+      data: await blob.arrayBuffer(),
+      type: context.metadata.type,
+    });
 
     this.receivedChunks.delete(fileId);
-
-    try {
-      this.handlers.onFileReceived?.({
-        fileId,
-        name: context.metadata.name,
-        data: new Blob(chunks, { type: context.metadata.type }),
-      });
-    } catch (error) {
-      console.error("Failed to save file", error);
-      this.handlers.onFileFailed?.(context.metadata.name);
-      return;
-    }
-
     this.handlers.onConnectionStateChange?.("completed");
     this.sendResumeOrReady();
   }
 
-  /** Fires no more handlers. */
   async close() {
-    this.handlers = {};
     this.explicitClose = true;
     this.clearReconnectTimer();
 

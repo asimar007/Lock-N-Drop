@@ -63,9 +63,8 @@ Where new code goes:
 - The React lint rules reject calling `setState` directly in an effect. Use a lazy `useState` initializer, as `readSharedCode` does in `src/App.tsx`, or an event handler.
 - `connectionStatus` is a plain string. `STATE_ERRORS` in the hook turns `failed`, `reconnecting` and `disconnected` into an error banner; every other state clears the banner.
 - Progress takes two paths. The sender updates files by index through the `sendFile` callback; the receiver updates by `fileId` through `onProgress`.
-- A received file counts as completed only in `onFileReceived`, after the download starts. 100% progress does not mean saved.
-- A session belongs to the first receiver. Other peers get `session-cancelled` with reason `busy`; the same peer ID may reconnect.
-- `close()` and `cancelSession()` silence all service callbacks. After an `await` in the hook, check that `fileTransferService.current` is still the same service, because the user may have started a new session.
+- 100% progress marks a received file as completed before `onFileReceived` saves it. Completed does not mean saved.
+- `resetSession` and `cancelSession` clear the service and the completion callback after an `await`. Await them before starting a new session. `src/App.tsx` sets the callback again for each session.
 - Send and Receive share a panel. Switching tabs keeps the file selection. Only the session completion callback signals that the whole batch is done.
 - The sender starts automatically 500 ms after connecting, from an effect in `src/App.tsx`. Changing `session.status` values can break this.
 - `session` changes on every progress update. Effects that touch the URL or storage must depend on single values such as `senderCode`, because Safari throws after about 100 history calls in 30 seconds.
@@ -91,6 +90,11 @@ Do not copy these patterns, and do not fix them as a side effect of other work.
 - Session codes are short and come from `Math.random`, so they can be guessed.
 - There is no `vercel.json`, so no security headers such as `X-Frame-Options` are sent, and unknown paths show Vercel's own 404 page instead of `NotFound`.
 - If the receiver's browser disappears without closing the connection, the sender can stay on "Sending Files" for a long time.
+- A second receiver with the same code replaces the first one and breaks the transfer for both.
+- A code with no sender shows "Connection failed" and hides the code inputs. `joinSession` resolves `true` before it reaches the sender.
+- Received files with the same name are all marked complete together, because `onFileReceived` matches by name.
+- A file that the receiver cannot save is only logged to the console. Neither side sees an error.
+- After the peer cancels, the receiver keeps trying to reconnect, so "Connection lost" can replace the cancel message.
 
 ## Keep this file current
 
