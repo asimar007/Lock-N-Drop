@@ -220,7 +220,7 @@ function App() {
           onClick={handleReset}
           disabled={!!session || sending}
         >
-          <img alt="" src="/mark.svg" className="size-7 sm:size-8" />
+          <img alt="" src="/favicon.ico" className="size-7 sm:size-8" />
           Lock N Drop
         </button>
         <nav className="flex items-center gap-2 text-sm font-medium text-[#e0ddef] sm:gap-4">
