@@ -372,7 +372,17 @@ function App() {
       </main>
 
       <footer className="mx-auto flex w-full max-w-360 flex-wrap items-center justify-center gap-x-5 px-4 py-4 text-xs text-[#a7a4bf] sm:justify-between sm:px-10 sm:py-5 sm:text-[13px] short:py-2 lg:px-16">
-        <span>© {new Date().getFullYear()} Lock N Drop</span>
+        <span>
+          © {new Date().getFullYear()} Lock N Drop · Made by{" "}
+          <a
+            href="https://www.asimx.site"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex min-h-10 items-center underline underline-offset-4 hover:text-white"
+          >
+            Asim
+          </a>
+        </span>
         <div className="flex gap-5 sm:gap-7">
           <button className="min-h-10 hover:text-white" onClick={() => setShowPrivacy(true)}>Privacy Policy</button>
           <button className="min-h-10 hover:text-white" onClick={() => setShowTerms(true)}>Terms of Service</button>
